@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#F7F7F7"/>
+<rect x="60" y="300" width="960" height="1100" rx="48" fill="#ffffff"/>
+<text x="540" y="200" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="64" fill="#101820">Deep heel-cup insole</text>
+<text x="540" y="262" text-anchor="middle" font-family="Outfit Thin" font-weight="500" font-size="36" fill="#7E7E7E">Office ya walking shoes ke liye</text>
+<path d="M340 560 C340 460 740 460 740 560 L760 1050 C760 1250 320 1250 320 1050 Z" fill="#EAF2FC" stroke="#4674AD" stroke-width="8"/><ellipse cx="540" cy="1020" rx="150" ry="120" fill="#FFD100"/><ellipse cx="540" cy="1020" rx="90" ry="70" fill="#FFE46B"/><rect x="310.0" y="1286" width="460" height="64" rx="12" fill="#FFD100"/><text x="540" y="1330" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="34" fill="#101820">Heel ke neeche cushion</text>
+</svg>

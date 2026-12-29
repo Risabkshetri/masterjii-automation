@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# local data and generated media (all reproducible with `npm run reels`)
+/data
+/content/audio/
+/content/avatar/
+/content/.cache/
+/public/reels/*.mp4
+/public/reels/*.jpg

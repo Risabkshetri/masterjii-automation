@@ -1,0 +1,92 @@
+[
+  {
+    "id": "reel_1",
+    "keyword": "ARCH",
+    "title": "The Wet-Footprint Test",
+    "frame1Hook": "Naha kar floor pe pair rakho... poora footprint dikha?",
+    "segments": [
+      {
+        "label": "hook",
+        "text": "Naha kar bathroom ke bahar pair rakho. Agar poora geela footprint dikh raha hai, beech mein koi curve nahi - toh aapka joota nahi, aapka arch thak raha hai.",
+        "tts": "नहा कर bathroom के बाहर पैर रखो। अगर पूरा गीला footprint दिख रहा है, बीच में कोई curve नहीं — तो आपका जूता नहीं, आपका arch थक रहा है।"
+      },
+      {
+        "label": "craft_insight",
+        "text": "40 saal se joote dekh raha hoon. Log mehnga sneaker le lete hain, par andar ka original insole ek patli foam sheet hota hai. Flat feet mein poora body weight andar ki taraf girta hai - isliye sham tak ghutne aur kamar dono bol jaate hain.",
+        "tts": "चालीस साल से जूते देख रहा हूँ। लोग महँगा sneaker ले लेते हैं, पर अंदर का original insole एक पतली foam sheet होता है। Flat feet में पूरा body weight अंदर की तरफ़ गिरता है — इसलिए शाम तक घुटने और कमर दोनों बोल जाते हैं।",
+        "broll": "r1_footprint"
+      },
+      {
+        "label": "practical_fix",
+        "text": "Ek simple kaam karo: purana patla insole nikalo, aur proper arch support wala insole daalo jo pair ke curve ko hold kare aur heel ko lock rakhe. Naya joota lene ki zaroorat nahi.",
+        "tts": "एक simple काम करो: पुराना पतला insole निकालो, और proper arch support वाला insole डालो, जो पैर के curve को hold करे और heel को lock रखे। नया जूता लेने की ज़रूरत नहीं।",
+        "broll": "r1_insole"
+      },
+      {
+        "label": "cta",
+        "text": "Apne pair aur jootay ke hisaab se kaunsa insole sahi rahega? Comment mein 'ARCH' likho - main DM mein 2 sawaal pooch kar exact match bhej doonga.",
+        "tts": "अपने पैर और जूते के हिसाब से कौनसा insole सही रहेगा? Comment में आर्च लिखो — मैं DM में दो सवाल पूछ कर exact match भेज दूँगा।"
+      }
+    ]
+  },
+  {
+    "id": "reel_2",
+    "keyword": "HEEL",
+    "title": "Subah Pehla Kadam Heel Mein Chubhta Hai?",
+    "frame1Hook": "Subah bed se uthte hi heel mein chubhan hoti hai?",
+    "segments": [
+      {
+        "label": "hook",
+        "text": "Subah bed se neeche pehla kadam rakhte hi heel mein tez chubhan hoti hai? Aur 10 minute chalne ke baad thoda theek lagta hai?",
+        "tts": "सुबह bed से नीचे पहला कदम रखते ही heel में तेज़ चुभन होती है? और दस मिनट चलने के बाद थोड़ा ठीक लगता है?"
+      },
+      {
+        "label": "craft_insight",
+        "text": "Isme zyadatar galti hard sole ki hoti hai. Har kadam par aapki heel zameen se takraati hai, aur agar jootay mein deep heel cushioning nahi hai, toh poora impact seedha heel bone par jaata hai.",
+        "tts": "इसमें ज़्यादातर गलती hard sole की होती है। हर कदम पर आपकी heel ज़मीन से टकराती है, और अगर जूते में deep heel cushioning नहीं है, तो पूरा impact सीधा heel bone पर जाता है।",
+        "broll": "r2_heelstrike"
+      },
+      {
+        "label": "practical_fix",
+        "text": "Sabse pehle ghar par nange pair hard tile par chalna kam karo, aur office ya walking shoes mein ek dedicated orthopedic heel pad ya deep heel-cup insole lagao jo impact absorb kare.",
+        "tts": "सबसे पहले घर पर नंगे पैर hard tile पर चलना कम करो, और office या walking shoes में एक dedicated orthopedic heel pad या deep heel-cup insole लगाओ, जो impact absorb करे।",
+        "broll": "r2_heelcup"
+      },
+      {
+        "label": "cta",
+        "text": "Agar aapko confirm karna hai ki heel pad chahiye ya full arch insole, comment mein 'HEEL' likho - DM mein 30 second mein sahi option bata doonga.",
+        "tts": "अगर आपको confirm करना है कि heel pad चाहिए या full arch insole, comment में Heel लिखो — DM में तीस second में सही option बता दूँगा।"
+      }
+    ]
+  },
+  {
+    "id": "reel_3",
+    "keyword": "STAND",
+    "title": "8 Ghante Khade Rehne Ke Baad Pair Kyun Jalte Hain?",
+    "frame1Hook": "8 ghante office ya shop pe khade rehne ke baad pair jalte hain?",
+    "segments": [
+      {
+        "label": "hook",
+        "text": "8 ghante khade rehne ke baad sham ko lagta hai pair mein aag lagi hai? Dekho aapke jootay ke andar kya laga hai.",
+        "tts": "आठ घंटे खड़े रहने के बाद शाम को लगता है पैर में आग लगी है? देखो आपके जूते के अंदर क्या लगा है।"
+      },
+      {
+        "label": "craft_insight",
+        "text": "Yeh dekho - factory ka insole. 2 mahine mein pichak kar kagaz jaisa reh jaata hai. Na shock absorb karta hai, na heel aur ball-of-foot ka pressure baant-ta hai.",
+        "tts": "ये देखो — factory का insole। दो महीने में पिचक कर कागज़ जैसा रह जाता है। न shock absorb करता है, न heel और ball-of-foot का pressure बाँटता है।",
+        "broll": "r3_flat"
+      },
+      {
+        "label": "practical_fix",
+        "text": "Apne hi comfortable jootay mein trim-to-fit dual gel ya memory foam insole daal do. Formal shoes ke liye slim memory foam, aur lambi standing ya walking ke liye dual gel - wahi joota 10 guna aaramdayak lagne lagta hai.",
+        "tts": "अपने ही comfortable जूते में trim-to-fit dual gel या memory foam insole डाल दो। Formal shoes के लिए slim memory foam, और लंबी standing या walking के लिए dual gel — वही जूता दस गुना आरामदायक लगने लगता है।",
+        "broll": "r3_trim"
+      },
+      {
+        "label": "cta",
+        "text": "Aap kaunsa joota roz pehente ho - formal, sneaker ya running? Comment mein 'STAND' likho, DM mein exact insole aur size guide bhej deta hoon.",
+        "tts": "आप कौनसा जूता रोज़ पहनते हो — formal, sneaker या running? Comment में Stand लिखो, DM में exact insole और size guide भेज देता हूँ।"
+      }
+    ]
+  }
+]

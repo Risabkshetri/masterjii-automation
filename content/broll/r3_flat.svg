@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#F7F7F7"/>
+<rect x="60" y="300" width="960" height="1100" rx="48" fill="#ffffff"/>
+<text x="540" y="200" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="64" fill="#101820">Factory insole, 2 mahine baad</text>
+<text x="540" y="262" text-anchor="middle" font-family="Outfit Thin" font-weight="500" font-size="36" fill="#7E7E7E">Pichak kar kagaz jaisa</text>
+<path d="M300 520 C300 440 520 420 560 470 L760 1150 C780 1260 600 1290 560 1180 Z" fill="#F0F0F0" stroke="#9D9D9D" stroke-width="6"/><path d="M380 600 l60 20" stroke="#DDDDDD" stroke-width="8" stroke-linecap="round"/><path d="M420 720 l60 20" stroke="#DDDDDD" stroke-width="8" stroke-linecap="round"/><path d="M460 840 l60 20" stroke="#DDDDDD" stroke-width="8" stroke-linecap="round"/><path d="M500 960 l60 20" stroke="#DDDDDD" stroke-width="8" stroke-linecap="round"/><path d="M540 1080 l60 20" stroke="#DDDDDD" stroke-width="8" stroke-linecap="round"/><rect x="290.0" y="1286" width="500" height="64" rx="12" fill="#F0F0F0"/><text x="540" y="1330" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="34" fill="#101820">Na shock absorb, na support</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#F7F7F7"/>
+<rect x="60" y="300" width="960" height="1100" rx="48" fill="#ffffff"/>
+<text x="540" y="200" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="64" fill="#101820">Andar ka insole</text>
+<text x="540" y="262" text-anchor="middle" font-family="Outfit Thin" font-weight="500" font-size="36" fill="#7E7E7E">Patli foam sheet vs arch support</text>
+<rect x="160" y="620" width="760" height="22" rx="11" fill="#9D9D9D"/><rect x="280.0" y="696" width="520" height="64" rx="12" fill="#F0F0F0"/><text x="540" y="740" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="34" fill="#101820">Factory insole: patli sheet</text><path d="M160 1120 L420 1120 C520 1120 560 1010 660 1010 C760 1010 800 1120 920 1120 L920 1160 L160 1160 Z" fill="#FFD100"/><path d="M160 1120 L420 1120 C520 1120 560 1010 660 1010 C760 1010 800 1120 920 1120" stroke="#101820" stroke-width="6" fill="none"/><rect x="240.0" y="1256" width="600" height="64" rx="12" fill="#FFD100"/><text x="540" y="1300" text-anchor="middle" font-family="Outfit Thin" font-weight="600" font-size="34" fill="#101820">Arch support: curve ko hold kare</text>
+</svg>
