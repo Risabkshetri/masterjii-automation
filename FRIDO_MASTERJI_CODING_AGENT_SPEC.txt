@@ -1,0 +1,994 @@
+# Frido AI Masterji: Coding Agent Build Spec
+
+**Demo deadline:** Thursday, Dec 31, 2026
+**Audience:** Saiyed Abdal (Frido) and Arsh Aowte (Frido)
+**Prepared:** Saturday, Dec 26, 2026. Design tokens, SKU prices and API prices below were checked against live pages on this date.
+
+---
+
+## 1. Project context and goal
+
+Saiyed locked the brief on Dec 25, 2026, 9:58 PM IST (CC Arsh):
+
+> Please proceed with: Product line: Insoles / foot pain. Format: Standalone creator handle, with subtle Frido placement. The priority is to see the complete end-to-end flow, including comment-to-DM product matching. Share the working flow and 3 sample reels by Dec 31.
+
+What to deliver:
+
+1. **3 finished vertical sample Reels** (9:16, about 35 s each) featuring the locked AI persona **"Joota Masterji"**: an older cobbler / footwear craftsman at his workshop bench, in a kurta and apron, with Frido insole boxes placed subtly on the back rack. The handle is craft-first and must not contain "Frido".
+   - Reel 1: flat feet / arch collapse. Comment keyword **ARCH**.
+   - Reel 2: morning heel pain. Comment keyword **HEEL**.
+   - Reel 3: all-day standing fatigue. Comment keyword **STAND**.
+2. **A working end-to-end comment-to-DM flow** (top priority): a viewer comments ARCH / HEEL / STAND, gets a public reply plus a DM, answers a 2-question quiz (pain area, then daily shoe type and UK size), and receives the exact Frido insole SKU, size band, a one-line reason, and the live MyFrido product link.
+3. **A demo simulator web UI**, styled like myfrido.com, where Saiyed and Arsh can watch the 3 Reels, type any Hinglish or English comment, and see the matched SKU card, the DM thread and the reasoning live.
+
+Owner constraints for this build:
+
+- Use the **colors, design patterns and font combination of https://myfrido.com/** (Section 3).
+- **No random or biased tech stack, and no expensive APIs** (Section 4).
+- **TTS: Sarvam AI** (Section 6).
+- **Video generation:** pick the best cost-effective option for a prototype that still gives good output (Section 7).
+
+Guardrails from the blueprint:
+
+- Medical-claim guardrail: talk about comfort, shock absorption, arch support and fit. Never say a product "cures" anything (for example, never "cures plantar fasciitis").
+- Brand subtlety: no "Frido" in the handle name. Frido boxes appear naturally on the workshop shelf.
+
+---
+
+## 2. End-to-end pipeline (from the blueprint)
+
+| # | Stage | What happens |
+| --- | --- | --- |
+| 1 | Foot-pain hook mining | Pull real complaints from MyFrido and Amazon insole reviews, Reddit India and IG comments (flat feet, morning heel sting, long standing). |
+| 2 | Hinglish script and claim guardrail | 35 s "Joota Masterji" scripts in warm Hinglish. Strip medical cure claims. |
+| 3 | Locked AI persona and voice | Same older cobbler persona, same bench, kurta/apron, subtle Frido boxes on the back rack. Voice from Sarvam. |
+| 4 | Cutaways, captions and packaging | B-roll: wet-footprint arch test, heel-strike, trim-to-fit insole. Punchy Hinglish hook on frame 1. Cuts every 3-4 s. |
+| 5 | 2-minute QA gate | Check Hindi pronunciation, lip-sync realism and claim safety before publishing. |
+| 6 | Comment-to-DM SKU matcher | Viewer comments ARCH / HEEL / STAND, gets an automated 2-question DM quiz, then the exact Frido insole SKU and live MyFrido link. |
+
+For this demo, stages 1-2 are already done: the 3 scripts in Section 9 are approved inputs. Build stages 3-6. Keep stages 1-2 as an optional script-generation feature only if time allows.
+
+---
+
+## 3. Design system: verified myfrido.com tokens
+
+Source: the live HTML and CSS of https://myfrido.com/ and the product page https://myfrido.com/products/frido-arch-support-rigid-insole/, fetched Dec 26, 2026. myfrido.com is a Next.js site using Tailwind CSS v4 design tokens. The values below are copied from those stylesheets.
+
+### 3.1 Colors
+
+| Role | Token on myfrido.com | Hex | Where it is used |
+| --- | --- | --- | --- |
+| Page background | `paper` (`--fds-white`) | `#FFFFFF` | Body background, header |
+| Primary text / ink | `ink` (`--fds-black-blue`) | `#101820` | Body text, headings, button text on yellow |
+| Brand black | `--fds-black` | `#131313` | Dark text, dark buttons |
+| **Brand yellow (primary CTA)** | `brand` (`--fds-yellow-300`) | `#FFD100` | "ADD TO CART" buttons |
+| CTA hover | `brand-hover` | `#F0C400` | CTA hover/active |
+| Brand yellow light | `brand-100` (`--fds-yellow-100`) | `#FFE46B` | Promo card backgrounds |
+| Brand yellow lighter | `brand-75` (`--fds-yellow-75`) | `#FFEC96` | Accents |
+| Brand tint | `brand-50` (`--fds-yellow-50`) | `#FFFAE6` | Selected states, soft highlights |
+| Brand gradient | `brand-grad-from` to `brand-grad-to` | `#FFE98A` to `#F5C400` | Gradient accents |
+| Surface | `surface` (`--fds-neutral-100`) | `#F7F7F7` | Section backgrounds |
+| Surface 2 | `surface-2` (`--fds-neutral-200`) | `#F0F0F0` | Image tiles, dashed separators |
+| Footer surface | `footer-surface` | `#F8F8F8` | Footer |
+| Border / line | `line` (`--fds-neutral-500`) | `#DDDDDD` | Dividers |
+| Soft border | `line-soft` (`--fds-neutral-300`) | `#EAEAEA` | Header bottom border, chip borders |
+| Chip border (alternate) | `neutral-400` | `#E3E3E3` | Size chips |
+| Secondary text | `text-secondary` / `muted` (`--fds-neutral-800`) | `#7E7E7E` | Muted copy, strikethrough MRP |
+| Tertiary text | `neutral-700` / `neutral-900` | `#9D9D9D` / `#636363` | Captions |
+| Caption ink | `ink-caption` (`--fds-neutral-950`) | `#252525` | Dark captions |
+| Link / info blue | `blue` (`--fds-blue-300`) | `#307FE2` | Links |
+| Tag background | `info-bg` (`--fds-blue-50`) | `#EAF2FC` | Product card tags ("Flat Feet", "Orthopaedic") |
+| Tag text | `info-text` | `#4674AD` | Product card tag text |
+| Success / discount | `success` (`--fds-green-b`) | `#159616` | "% OFF" pill |
+| Success strong | `success-strong` (`--fds-green-a`) | `#075B08` | Dark green text |
+| Success tint | `success-bg` (`--fds-green-c`) | `#D8FFD9` | Green backgrounds |
+| Card tag green (card v8) | n/a | text `#1C7A1D` on `#E9FFEA` | Card tag variant |
+| Danger | `danger` (`--fds-red-b`) | `#DC3634` | Errors |
+| Warning | `warning` (`--fds-orange-b`) | `#E07A1F` | Warnings |
+| Star / rating teal | `star` | `#22C5A0` | Rating stars |
+
+Do **not** copy the Christmas sale styling currently on the homepage (for example the maroon `#771933` nav ink and the pink nav gradient). That is a seasonal overlay, not the core brand.
+
+### 3.2 Fonts
+
+myfrido.com loads these through `next/font` (self-hosted Google Fonts files):
+
+| Font | Role on myfrido.com | Use in this demo |
+| --- | --- | --- |
+| **Outfit** (variable, weights 100-900) | Default site font: `body { font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif }`. Used for headings, body, buttons and prices. | **Primary font for all UI text.** |
+| **DM Sans** (variable) | Secondary sans, e.g. small badge labels such as "Verified buyer". | Optional, small badges/labels only. |
+| Libre Caslon Text | Serif on the seasonal "Shop by Activity / Shop by Concern" headings. | Do not use. |
+| Berkshire Swash | Decorative "Deal of the Day" art. | Do not use. |
+| Bodoni Moda, Karantina | Loaded as font variables on `<html>` but not used in visible homepage or product-page text. | Do not use. |
+
+Font combination to use: **Outfit for all UI text**, with DM Sans only if a small badge needs it.
+
+Type scale found in the CSS:
+
+| Token | Size |
+| --- | --- |
+| `text-body-xs` | 0.75rem (12px) |
+| `text-body-sx` | 0.8125rem (13px) |
+| `text-body-s` | 0.875rem (14px) |
+| `text-body-ms` | 0.9375rem (15px) |
+| `text-body-m` | 1rem (16px) |
+| `text-body-l` | 1.125rem (18px) |
+| `text-heading-sub` | 1.25rem (20px) |
+| `text-price` | 1.25rem (20px) |
+| `text-body-xl` | 1.375rem (22px) |
+| `text-body-xxl` | 1.5rem (24px) |
+| `text-heading-section` | 1.625rem (26px) |
+| `text-display-xxs` | 1.75rem (28px) |
+| `text-display-xs` | 2rem (32px) |
+| `text-display-s` | 2.5rem (40px) |
+
+Weights in use: 400 normal, 500 medium (most common), 600 semibold (headings, CTA), 700 bold (rare). Line heights: headings 1.3, tight 1.25, normal 1.5.
+
+Observed heading styles:
+- Product title (product page `h1`): 26px, semibold, ink, line-height 1.2.
+- Section heading example: "Discover Our Best Picks", 26px semibold, black, line-height 1; 32px on large screens.
+- Product card title: 16px medium, ink (18px on large screens).
+
+### 3.3 Shape, shadow and component patterns
+
+Radius tokens: 4px, 6px, 8px, 10px, **12px**, 14px, **16px**, 18px, 20px, 24px, 32px, full (pill).
+
+Shadows:
+- `shadow-cta`: `0 3px 3px 0 #0000001A` (CTA buttons)
+- `shadow-s`: `0 2px 3px 0 #0000000F`
+- `shadow-m`: `0 5px 5px 0 #0000000D`
+- `shadow-l`: `0 16px 32px -12px #0000001A` (dropdown panels)
+- `shadow-xl`: `0 12px 12px 0 #0000001F`
+- `shadow-sticky`: `0 -4px 16px #00000014` (sticky bottom bars)
+
+Component patterns to copy:
+
+- **Header:** sticky, white (`bg-paper`), bottom border in the soft line color on mobile, thin shadow line on desktop. Wordmark on the left.
+- **Primary CTA ("ADD TO CART"):** background `#FFD100`, text `#101820`, **uppercase**, semibold, slight letter spacing, **12px radius**, height 56px, `shadow-cta`, hover `#F0C400`.
+- **Secondary button:** ink background (`#101820`), white text, semibold (e.g. "Continue").
+- **Product card:** 16px radius, very light shadow (`0 3px 3px #00000005`), white image area. Rating pill top-left (white, fully rounded). Small tags with 4px radius, background `#EAF2FC`, text `#4674AD`. Size chips: 26px tall, 6px radius, 1.25px border `#EAEAEA`, white background. Dashed separator above the price (repeating 6px dash / 6px gap in `#F0F0F0`). Price in medium weight, MRP struck through in muted grey, "% OFF" pill in `#159616` with white text. Yellow "ADD TO CART" button at the bottom. On hover, cards scale slightly (about 1.06) with a soft shadow.
+- **Promo cards:** 24px radius, `#FFE46B` background.
+- **Overall feel:** clean, white, mobile-first Indian DTC wellness store. Generous whitespace, rounded cards, yellow as the single strong accent, dark ink text.
+
+### 3.4 CSS variables to put in the app
+
+~~~css
+:root {
+  /* Colors (verified from myfrido.com, Dec 26, 2026) */
+  --fr-paper: #ffffff;
+  --fr-ink: #101820;
+  --fr-black: #131313;
+  --fr-brand: #ffd100;
+  --fr-brand-hover: #f0c400;
+  --fr-brand-100: #ffe46b;
+  --fr-brand-75: #ffec96;
+  --fr-brand-50: #fffae6;
+  --fr-brand-grad-from: #ffe98a;
+  --fr-brand-grad-to: #f5c400;
+  --fr-surface: #f7f7f7;
+  --fr-surface-2: #f0f0f0;
+  --fr-footer: #f8f8f8;
+  --fr-line: #dddddd;
+  --fr-line-soft: #eaeaea;
+  --fr-border-chip: #e3e3e3;
+  --fr-muted: #7e7e7e;
+  --fr-caption: #252525;
+  --fr-link: #307fe2;
+  --fr-tag-bg: #eaf2fc;
+  --fr-tag-text: #4674ad;
+  --fr-success: #159616;
+  --fr-success-strong: #075b08;
+  --fr-success-bg: #d8ffd9;
+  --fr-danger: #dc3634;
+  --fr-warning: #e07a1f;
+  --fr-star: #22c5a0;
+
+  /* Radii */
+  --fr-radius-4: 4px;
+  --fr-radius-6: 6px;
+  --fr-radius-8: 8px;
+  --fr-radius-12: 12px;
+  --fr-radius-16: 16px;
+  --fr-radius-24: 24px;
+  --fr-radius-full: 9999px;
+
+  /* Shadows */
+  --fr-shadow-cta: 0 3px 3px 0 #0000001a;
+  --fr-shadow-s: 0 2px 3px 0 #0000000f;
+  --fr-shadow-l: 0 16px 32px -12px #0000001a;
+  --fr-shadow-sticky: 0 -4px 16px #00000014;
+
+  /* Fonts */
+  --fr-font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --fr-font-badge: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+~~~
+
+Load fonts with `next/font/google`:
+
+~~~ts
+import { Outfit, DM_Sans } from "next/font/google";
+export const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+export const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
+~~~
+
+If Tailwind is used, map these into `@theme` (for example `--color-brand: #ffd100`) so classes read like myfrido.com. Tailwind is optional; plain CSS with the variables above is fine.
+
+---
+
+## 4. Tech stack and cost budget
+
+### 4.1 Stack (one app, boring and standard)
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| App | **Next.js (App Router) + TypeScript** | One codebase serves the demo UI and the API/webhook routes. myfrido.com itself runs on Next.js, so the styling maps directly. Runs locally with `npm run dev`. |
+| UI | React + the CSS variables in Section 3.4 (Tailwind optional) | No UI kit needed. |
+| Database | **SQLite** via `better-sqlite3` (file `data/frido.db`) | Zero setup, zero cost, easy to inspect. |
+| Media | **ffmpeg** (system binary, called from Node) | Captions, 9:16 framing, B-roll overlays, concatenation. Free. |
+| TTS | **Sarvam AI** REST API | Required by the owner. |
+| Avatar video | **fal.ai** (one account, pay per second) | Hosts several image + audio talking-avatar models behind one API key, so the model can be swapped by changing one ID. |
+| Persona image | fal.ai image model (Section 7.5), or an image the owner supplies | A few cents per image. |
+| LLM fallback (optional) | Sarvam LLM `sarvam-105b` (same Sarvam key) | Only for comments the rules cannot classify. Avoids adding another vendor. |
+| Public URL for Meta webhooks | A tunnel such as `cloudflared tunnel` or `ngrok` during the demo | Only needed for a live Instagram test. |
+| Shareable link (optional) | Any Node host, or a laptop plus tunnel | SQLite needs a persistent disk. |
+
+Do not add paid chatbot platforms, vector databases, queues, microservices, or a separate frontend/backend split.
+
+### 4.2 Cost budget for the prototype
+
+List prices from the vendor pages on Dec 26, 2026, in USD unless marked ₹. Taxes and currency conversion are extra.
+
+| Item | Unit price | Prototype usage | Estimate |
+| --- | --- | --- | --- |
+| Sarvam TTS, Bulbul v4 Flash | ₹2.00 per 1,000 characters (pay as you go) | 3 scripts, about 2,000 characters total (720 + 646 + 634), including retries | Under ₹20. Sarvam gives ₹100 of free credits on signup. |
+| Avatar video, primary (Kling AI Avatar v2 Standard on fal) | $0.0562 per second | See Section 7.4 | About $8 to $23 |
+| Persona reference images | $0.035 to $0.08 per image | About 5-10 images | Under $1 |
+| Comment-to-DM matching | Rules: free. Optional LLM fallback: Sarvam 105B at ₹10 input / ₹25 output per 1M tokens | A few hundred short comments | Negligible |
+| Hosting, database, ffmpeg | Free locally | | $0 |
+
+---
+
+## 5. Architecture and folder structure
+
+~~~
+frido-masterji/
+  app/
+    layout.tsx                     # Outfit font, global tokens
+    globals.css                    # Section 3.4 variables + component styles
+    page.tsx                       # Demo home: 3 Reels + simulator
+    api/
+      simulate/route.ts            # POST { text, sessionId } -> next DM step (simulator)
+      webhooks/instagram/route.ts  # GET verify + POST comment/message events
+      reels/route.ts               # GET list of generated reels + metadata
+  lib/
+    db.ts                          # better-sqlite3 setup + schema
+    skus.ts                        # 6 verified SKUs (Section 8.2)
+    matcher/
+      normalize.ts                 # lowercase, strip punctuation/emoji, Hinglish spelling variants
+      rules.ts                     # deterministic keyword + quiz routing
+      llmFallback.ts               # optional Sarvam LLM classifier for ambiguous comments
+      conversation.ts              # state machine: comment -> Q1 -> Q2 -> size -> recommendation
+      copy.ts                      # DM texts (Hinglish)
+    instagram/
+      client.ts                    # private reply, DM send, public comment reply
+      verify.ts                    # hub challenge + X-Hub-Signature-256 check
+    media/
+      sarvamTts.ts                 # Section 6
+      avatarVideo.ts               # Section 7 (fal.ai)
+      assemble.ts                  # ffmpeg assembly (Section 7.7)
+  scripts/
+    make-reels.ts                  # CLI: npm run reels -- --reel all
+    seed.ts                        # seed SKUs and reel metadata
+  content/
+    scripts.json                   # the 3 approved scripts (Section 9)
+    persona/masterji.png           # locked persona reference image (9:16)
+    broll/                         # cutaway clips or stills
+    audio/                         # Sarvam outputs
+    avatar/                        # raw avatar clips
+    reels/                         # final reel_1.mp4, reel_2.mp4, reel_3.mp4
+    fonts/                         # Outfit TTF for ffmpeg captions
+  public/reels/                    # copies served to the UI
+  data/frido.db
+  .env.example
+  README.md
+~~~
+
+SQLite tables (minimum):
+
+~~~sql
+CREATE TABLE conversations (
+  id TEXT PRIMARY KEY,            -- simulator session id or Instagram-scoped user id (IGSID)
+  channel TEXT NOT NULL,          -- 'simulator' | 'instagram'
+  reel_keyword TEXT,              -- ARCH | HEEL | STAND | NULL
+  state TEXT NOT NULL,            -- 'awaiting_q1' | 'awaiting_severity' | 'awaiting_q2' | 'awaiting_size' | 'done'
+  pain TEXT,                      -- arch | heel | standing
+  severity TEXT,                  -- mild | strong (arch only)
+  shoe TEXT,                      -- formal | sneaker | running
+  uk_size INTEGER,
+  recommended_sku TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  conversation_id TEXT,
+  direction TEXT NOT NULL,        -- 'in' | 'out'
+  kind TEXT NOT NULL,             -- 'comment' | 'dm' | 'public_reply'
+  text TEXT,
+  meta_id TEXT UNIQUE,            -- IG comment id or message id, for de-duplication
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE reels (
+  id TEXT PRIMARY KEY,            -- reel_1 | reel_2 | reel_3
+  keyword TEXT NOT NULL,
+  video_path TEXT,
+  duration_s REAL,
+  tts_speaker TEXT,
+  avatar_model TEXT,
+  cost_usd REAL,
+  created_at TEXT
+);
+~~~
+
+---
+
+## 6. Sarvam AI TTS integration
+
+Verified from https://docs.sarvam.ai (TTS convert reference, TTS overview, Voices, Bulbul v4 Flash best practices) and https://www.sarvam.ai/api-pricing/ on Dec 26, 2026.
+
+### 6.1 API contract
+
+- **Endpoint:** `POST https://api.sarvam.ai/text-to-speech`
+- **Auth header:** `api-subscription-key: $SARVAM_API_KEY`
+- **Models:**
+  - `bulbul:v4-flash`: latest, recommended by Sarvam for new integrations, 200+ persona voices named `<name>_<language>_<style>`.
+  - `bulbul:v3`: the API default when `model` is omitted, 37 short speaker names.
+  - Always set `model` explicitly. Speakers are not shared between models; a mismatch returns 400.
+- **Response:** JSON `{ "request_id": "...", "audios": ["<base64>"] }`. Decode the base64 before writing the file. Default format is WAV.
+- **Limits:** REST accepts up to 2,500 characters per request. Each 35 s script is about 630-720 characters, so one request per script is enough.
+- **Code-mixed text:** supported. Sarvam advises writing Hindi words in Devanagari and English words in Latin script for best quality. v4 Flash has no SSML; use punctuation for pauses.
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `text` | 1-2,500 characters | required |
+| `language_code` | `hi-IN`, `en-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN` | required |
+| `speaker` | must belong to the chosen model, lowercase | `shubh` (v3) / `shubh_enhi_ads` (v4) |
+| `pace` | 0.5-2.0 | 1.0 |
+| `pitch` | -0.5-0.5 (lower = deeper) | 0.0 |
+| `loudness` | 0.1-2.5 | 1.0 |
+| `temperature` | 0.01-1.0 | 0.6 |
+| `speech_sample_rate` | 8000, 16000, 22050, 24000, 32000, 44100, 48000 | 22050 |
+| `output_audio_codec` | wav, mp3, aac, flac, opus, linear16, mulaw, alaw | wav |
+| `enable_preprocessing` | boolean, normalizes English words and numbers | false |
+
+Errors: 400 (bad speaker or parameter), 402 (credits exhausted), 403 (bad or missing key), 429 (rate limited; retry with backoff).
+
+### 6.2 Voice choice for "Masterji"
+
+Sarvam does not label any voice as an "older cobbler", so audition a few and lock one voice for all 3 Reels. Candidates below are verified on Sarvam's Voices page:
+
+| Model | Speaker | Sarvam's description | Why try it |
+| --- | --- | --- | --- |
+| `bulbul:v3` | `ratan` | "Rich & Mature" | Mature male tone suits an older craftsman |
+| `bulbul:v3` | `anand` | "Warm & Reassuring" | Warm mentor tone |
+| `bulbul:v3` | `ashutosh` | "Traditional & Narrative" | Storyteller tone |
+| `bulbul:v3` | `rahul` | "Deep & Authoritative" | Deeper voice |
+| `bulbul:v4-flash` | `anand_hi_documentary` | "clear, low and slow male voice in Hindi", documentary narration | Calm, low narration |
+| `bulbul:v4-flash` | `shubh_hi_ecomm` | "warm, hushed and brisk male voice in Hindi" | Warm Hindi male |
+| `bulbul:v4-flash` | `ratan_hi_customer_expressive` | listed by Sarvam among Hindi male picks | Expressive Hindi male |
+
+Process: generate Reel 1's hook with 3-4 candidates, listen, pick one, store it in `SARVAM_TTS_MODEL` and `SARVAM_TTS_SPEAKER`, and reuse it for every Reel. Starting point: `bulbul:v3` with `ratan` or `anand`, `pitch` around -0.1 to -0.2 for an older sound. Decide by ear.
+
+### 6.3 Pricing
+
+| Service | Pay as you go | Pro | Growth | Business |
+| --- | --- | --- | --- | --- |
+| Bulbul v4 Flash (per 1,000 characters) | ₹2.00 | ₹1.85 | ₹1.70 | ₹1.60 |
+| Bulbul v3 (per 1,000 characters) | ₹3.00 | ₹2.85 | ₹2.70 | ₹2.60 |
+
+Pay as you go has no monthly fee. ₹100 of free credits on signup. Prices exclude GST.
+
+### 6.4 Text preparation
+
+The approved scripts (Section 9) are written in Roman Hinglish. Before sending to Sarvam, convert the Hindi words to Devanagari and keep English words and the keywords in Latin script. Keep a reviewed Devanagari version of each script in `content/scripts.json` as `tts_text`. Example for the Reel 1 hook:
+
+- Script: `Naha kar bathroom ke bahar pair rakho. Agar poora geela footprint dikh raha hai...`
+- TTS text: `नहा कर bathroom के बाहर पैर रखो। अगर पूरा गीला footprint दिख रहा है...`
+
+Keep the comment keywords as `ARCH`, `HEEL`, `STAND` in Latin capitals. If Sarvam pronounces a keyword badly, use a pronunciation dictionary (`dict_id`) or a phonetic spelling in the TTS text only. On-screen captions keep the original Roman Hinglish.
+
+### 6.5 Code contract (TypeScript)
+
+~~~ts
+// lib/media/sarvamTts.ts
+import fs from "node:fs/promises";
+
+export async function synthesize(text: string, outPath: string) {
+  const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+    method: "POST",
+    headers: {
+      "api-subscription-key": process.env.SARVAM_API_KEY!,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      text,
+      language_code: "hi-IN",
+      model: process.env.SARVAM_TTS_MODEL ?? "bulbul:v3",
+      speaker: process.env.SARVAM_TTS_SPEAKER ?? "ratan",
+      pace: 0.95,
+      pitch: -0.15,
+      temperature: 0.6,
+      speech_sample_rate: 24000,
+      output_audio_codec: "wav",
+      enable_preprocessing: true,
+    }),
+  });
+  if (!res.ok) throw new Error(`Sarvam TTS failed: ${res.status} ${await res.text()}`);
+  const data = (await res.json()) as { request_id: string; audios: string[] };
+  await fs.writeFile(outPath, Buffer.from(data.audios[0], "base64"));
+  return outPath;
+}
+~~~
+
+If a script ever exceeds 2,500 characters, split it at sentence boundaries (`.`, `?`, `!`, `।`), synthesize each part, and join with ffmpeg.
+
+---
+
+## 7. Video generation pipeline
+
+### 7.1 Approach
+
+Sarvam produces the voice, so the video step only needs **image + audio to talking avatar**: one locked 9:16 image of Joota Masterji plus the Sarvam WAV gives a lip-synced clip. B-roll cutaways, captions and framing are added locally with ffmpeg at no API cost.
+
+### 7.2 Options compared (fal.ai list prices, Dec 26, 2026)
+
+| Model (fal.ai model ID) | Input | Price | Notes |
+| --- | --- | --- | --- |
+| **Kling AI Avatar v2 Standard** (`fal-ai/kling-video/ai-avatar/v2/standard`) | image + audio, optional prompt | **$0.0562 / s** | Dedicated avatar model for realistic humans, animals, cartoons or stylized characters. |
+| Kling AI Avatar v2 Pro (`fal-ai/kling-video/ai-avatar/v2/pro`) | image + audio | $0.115 / s | Premium tier of the same model. |
+| Kling AI Avatar v1 Standard (`fal-ai/kling-video/v1/standard/ai-avatar`) | image + audio | $0.0562 / s | Older version. |
+| **HeyGen Avatar 6 Turbo Image to Video** (`heygen/avatar-6/turbo/image-to-video`) | photo + audio | **$0.05 / s at 1080p**, $0.0875 / s at 2K | Lower-cost tier. Options: `motion_prompt`, `motion_expressiveness` (`default` / `less`). |
+| HeyGen Avatar 6 Image to Video (`heygen/avatar-6/image-to-video`) | photo + audio | $0.10 / s at 1080p, $0.145 / s at 2K | Full tier. |
+| HeyGen Photo Avatar 4 (`fal-ai/heygen/avatar4/image-to-video`) | photo + audio | $0.10 / s | 360p to 1080p. |
+| OmniHuman 2.0 (`bytedance/omnihuman/v2`) | image + audio (wav/mp3, 4-300 s) | $0.105 / s | Newer OmniHuman. Optional prompt. |
+| OmniHuman 1.5 (`fal-ai/bytedance/omnihuman/v1.5`) | image + audio | $0.16 / s | 1080p limited to 30 s audio; 720p limited to 60 s. |
+| OmniHuman v1 (`fal-ai/bytedance/omnihuman`) | image + audio | $0.14 / s | Audio under 30 s. Replicate also lists OmniHuman at $0.14 / s. |
+| VEED Fabric 1.0 (`veed/fabric-1.0`) | image + audio | $0.08 / s at 480p, $0.15 / s at 720p | |
+| VEED Fabric 2.0 (`veed/fabric-2.0`) | image + audio | $0.10 / s at 720p | Up to 5 minutes. |
+| Creatify Aurora (`fal-ai/creatify/aurora`) | image + audio | $0.07 / s at 480p, $0.14 / s at 720p | Seconds rounded up. |
+| MiniMax H3 Max Lip Sync (`minimax/h3-max/lip-sync/image-to-video`) | image + audio | $0.05 / s at 480p, $0.08 / s at 768p, $0.16 / s at 1080p | 1.2x multiplier for videos over 15 s. |
+| sync-3 Avatar Image to Video (`fal-ai/sync-lipsync/v3/image-to-video`) | image + audio | $0.1333 / s | |
+| InfiniteTalk (`fal-ai/infinitalk`) | image + audio | $0.20 / s | 480p or 720p; audio up to 600 s. |
+| Wan 2.2 speech-to-video (`fal-ai/wan/v2.2-14b/speech-to-video`) | image + audio | $0.10 / s at 480p, $0.15 / s at 580p, $0.20 / s at 720p | |
+| VEED Avatars (`veed/avatars/audio-to-video`) | preset avatar ID + audio | $0.30 / minute | **Not usable here:** preset stock avatars only, cannot use the locked Masterji image. |
+| Lip-sync onto an existing video: Kling LipSync (`fal-ai/kling-video/lipsync/audio-to-video`) | video + audio | $0.014 per input video second, rounded up to 5 s steps | Needs a base video first. Audio 2-60 s. |
+| Sync Lipsync 2.0 (`fal-ai/sync-lipsync/v2`) | video + audio | $3 / minute | Needs a base video first. |
+| LatentSync (`fal-ai/latentsync`) | video + audio | $0.20 for videos up to 40 s | Needs a base video first. |
+
+Source for each fal model: `https://fal.ai/models/<model-id>/llms.txt`. Hedra's public pricing page did not show a clear per-second Character-3 API rate, so Hedra is not included.
+
+### 7.3 Recommendation
+
+**Primary: Kling AI Avatar v2 Standard on fal.ai** (`fal-ai/kling-video/ai-avatar/v2/standard`, $0.0562 per second).
+It takes the locked Masterji image plus the Sarvam audio, is a dedicated avatar model, and sits at the low end of the price range. Use **Kling AI Avatar v2 Pro** ($0.115 / s) only for a Reel whose Standard output fails QA.
+
+**Runner-up: HeyGen Avatar 6 Turbo Image to Video** (`heygen/avatar-6/turbo/image-to-video`, $0.05 per second at 1080p).
+Almost the same price, native 1080p, and it has a `motion_expressiveness: "less"` option that suits a calm older craftsman.
+
+**Quality ceiling if both disappoint:** OmniHuman 2.0 ($0.105 / s).
+
+**Decision rule (cheap bake-off):** before generating full Reels, render the same 8-10 s hook (Reel 1, first sentence) with the primary and the runner-up, using the same image and audio. Compare lip-sync on Hindi sounds, face consistency, hand and prop stability, and background stability. Lock the winner for all 3 Reels so the persona stays consistent. The bake-off costs about $1.
+
+Make the model ID configurable (`AVATAR_MODEL`) so switching needs no code change.
+
+These prices are verified; output quality was not visually tested. The bake-off is the quality check.
+
+### 7.4 Estimated prototype spend for 3 Reels
+
+Assumption: each Reel is up to 45 s of speech.
+
+| Scenario | Seconds billed | Primary: Kling v2 Standard ($0.0562/s) | Runner-up: HeyGen Avatar 6 Turbo 1080p ($0.05/s) | OmniHuman 2.0 ($0.105/s) |
+| --- | --- | --- | --- | --- |
+| 3 Reels, 1 take each | 135 s | $7.59 | $6.75 | $14.18 |
+| 3 Reels, 2 takes each (1 retry) | 270 s | $15.17 | $13.50 | $28.35 |
+| 3 Reels, 3 takes each (2 retries) | 405 s | $22.76 | $20.25 | $42.53 |
+| Bake-off: 2 models x 10 s | 20 s | about $1.06 combined | | |
+
+Add Sarvam TTS (under ₹20) and persona images (under $1). **Plan for roughly $8-$24 of video generation for the 3 Reels including retries, plus about $1 for the bake-off.**
+
+Simplest reliable approach: generate the full talking clip once, then overlay B-roll on top during the cutaway seconds. Lip-sync and audio stay continuous. Generating only the on-screen talking segments saves little at these prices and adds sync work.
+
+### 7.5 Locked persona image
+
+- Create one 9:16 reference image of Joota Masterji and reuse it for every clip: older Indian cobbler, warm expression, kurta and apron, seated at a wooden cobbler bench, tools and worn shoes on the bench, **Frido insole boxes small and natural on the back rack**, face front-facing, mouth unobstructed, good lighting.
+- Generate with a cheap image model on fal, for example Seedream 5.0 Lite text-to-image (`bytedance/seedream/v5/lite/text-to-image`, $0.035 per image) or Nano Banana 2 (`fal-ai/nano-banana-2`, $0.08 at 1K). Or use an image the owner provides.
+- Save as `content/persona/masterji.png`. Do not regenerate it per Reel.
+- Optional: 2-3 alternate framings of the same character (medium shot, slight side angle), made with an image-edit model from the same reference, for variety between Reels.
+
+Example prompt (adjust after seeing results):
+
+~~~
+Vertical 9:16 photorealistic portrait of an elderly Indian cobbler, around 65, kind eyes, grey moustache, wearing a cream kurta and a brown leather apron, sitting at a wooden cobbler workbench holding a worn sneaker. Warm workshop light. Behind him a wooden rack with a few shoe boxes, including subtle yellow Frido insole boxes, small and not the focus. Face front-facing, mouth visible, medium shot from waist up.
+~~~
+
+### 7.6 fal.ai API wiring
+
+- Call: `POST https://fal.run/<model-id>` (synchronous) or the queue at `https://queue.fal.run/<model-id>`.
+- Header: `Authorization: Key $FAL_KEY`. Server-side only.
+- File inputs must be URLs fal can fetch. Upload local files with the fal client storage helper (`fal.storage.upload(...)` in `@fal-ai/client`), or host them at a public URL.
+- Output: `{ "video": { "url": "..." }, "duration": ... }`. Download the MP4 promptly into `content/avatar/`.
+
+Kling AI Avatar v2 Standard input: `image_url` (required), `audio_url` (required), `prompt` (optional, default `"."`).
+
+~~~ts
+// lib/media/avatarVideo.ts
+import { fal } from "@fal-ai/client";
+import fs from "node:fs/promises";
+
+fal.config({ credentials: process.env.FAL_KEY! });
+
+export async function makeAvatarClip(imagePath: string, audioPath: string, outPath: string) {
+  const image_url = await fal.storage.upload(new Blob([await fs.readFile(imagePath)], { type: "image/png" }));
+  const audio_url = await fal.storage.upload(new Blob([await fs.readFile(audioPath)], { type: "audio/wav" }));
+  const model = process.env.AVATAR_MODEL ?? "fal-ai/kling-video/ai-avatar/v2/standard";
+
+  const input: Record<string, unknown> = { image_url, audio_url };
+  if (model.startsWith("fal-ai/kling-video/ai-avatar")) {
+    input.prompt = "Elderly cobbler speaking warmly to camera, subtle natural hand gestures, static camera, workshop background unchanged.";
+  }
+  if (model.startsWith("heygen/avatar-6")) {
+    input.resolution = "1080p";
+    input.motion_expressiveness = "less";
+  }
+
+  const result = await fal.subscribe(model, { input, logs: false });
+  const url = (result.data as { video: { url: string } }).video.url;
+  const mp4 = await fetch(url);
+  await fs.writeFile(outPath, Buffer.from(await mp4.arrayBuffer()));
+  return outPath;
+}
+~~~
+
+Log the model, seconds and estimated cost of each clip in the `reels` table.
+
+### 7.7 ffmpeg assembly (vertical 9:16, captions, B-roll)
+
+Target output for each Reel: **1080x1920, H.264, AAC 48 kHz, 30 fps, MP4**.
+
+1. Normalize the avatar clip to 1080x1920 (scale to fill, then crop).
+2. Keep the Sarvam audio as the master audio track.
+3. Overlay B-roll during the cutaway windows in Section 9 (about 3-4 s each) while the voice continues.
+4. Burn in captions from the Roman Hinglish script, phrase by phrase, timed to the audio. Show the **frame 1 text hook** during the first 0-4 s.
+5. End card (last about 2 s): "Comment **ARCH**" / "**HEEL**" / "**STAND**" in myfrido.com style: yellow `#FFD100` band, ink `#101820` text, Outfit semibold.
+6. Change the visual every 3-4 s, as the blueprint asks.
+
+Caption timing: split each script into short phrases and distribute time in proportion to character count across the audio duration, then adjust by eye in QA. Do not add a paid transcription service just for captions.
+
+Captions: generate an `.ass` subtitle file per Reel (supports font, colors, outline and position) and burn it in:
+
+~~~bash
+ffmpeg -i reel_tmp.mp4 -vf "ass=captions_reel1.ass:fontsdir=content/fonts" \
+  -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k -ar 48000 -r 30 content/reels/reel_1.mp4
+~~~
+
+Normalize to 9:16:
+
+~~~bash
+ffmpeg -i content/avatar/reel_1.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" \
+  -c:v libx264 -crf 18 -c:a copy avatar_norm_1.mp4
+~~~
+
+B-roll overlay (show B-roll from 16.0 s to 19.5 s):
+
+~~~bash
+ffmpeg -i avatar_norm_1.mp4 -i broll_norm.mp4 \
+  -filter_complex "[1:v]setpts=PTS+16/TB[b];[0:v][b]overlay=enable='between(t,16,19.5)'[v]" \
+  -map "[v]" -map 0:a -c:v libx264 -crf 20 -c:a copy reel_tmp.mp4
+~~~
+
+B-roll sources: short clips, or stills with a slow zoom. Use product images from the MyFrido product pages only if the owner approves; otherwise make simple illustrative stills locally (wet footprint shapes, heel-strike diagram, trim-to-fit lines). Do not use footage from other creators.
+
+Caption style: Outfit semibold, white text with a dark outline, placed in the middle-lower safe area away from Instagram UI overlays. Highlight the keyword in yellow `#FFD100`.
+
+CLI:
+
+~~~bash
+npm run reels -- --reel 1                 # TTS -> avatar -> assembly for Reel 1
+npm run reels -- --reel all
+npm run reels -- --reel 1 --from assemble # re-assemble without paying for video again
+~~~
+
+Cache every intermediate file. Never call a paid API again if its output file already exists, unless `--force` is passed.
+
+---
+
+## 8. Comment-to-DM engine and the 6 verified SKUs
+
+### 8.1 Flow (from the blueprint)
+
+1. Viewer comments **ARCH**, **HEEL** or **STAND** on a Reel (also accept natural sentences, see 8.3).
+2. Public reply on the comment ("Sent you the quick check in DM"), and a private reply (DM) opens the quiz.
+3. **Q1:** "Where does it hurt most?" Options: Flat feet / arch | Heel | Full sole fatigue.
+4. **Q2:** "Which shoes do you wear daily?" Options: Formal / office | Sneakers / walking | Running / gym. Then UK shoe size.
+5. Map answers to the exact Frido SKU and size band.
+6. Send a one-line reason why it fits, plus the direct MyFrido product link.
+
+Instagram platform rules that shape the implementation (Meta docs, checked Dec 26, 2026):
+- A private reply to a comment: only **one** message can be sent to the commenter, and it must be sent **within 7 days** of the comment.
+- Follow-up DMs can be sent only after the person responds, and within **24 hours** of their response.
+- So the private reply should contain the greeting **and Q1**. Q2 and the recommendation go out after the user replies.
+
+### 8.2 The 6 verified SKUs
+
+Live product pages checked Dec 26, 2026 (schema.org product data on each page). Prices change with promotions, so store them in `lib/skus.ts` with a `checkedAt` date and re-check before the demo.
+
+| ID | Product (live page name) | Live price | Sizes on live page | Blueprint mapping | URL | Stock on Dec 26 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `arch_rigid` | Frido Arch Support Insoles - Rigid | ₹1,299 (blueprint said ₹1,199) | Small (3-5 UK), Medium (6-8 UK), Large (9-11 UK) | ARCH / flat feet or fallen arch; standing, walking, daily wear | https://myfrido.com/products/frido-arch-support-rigid-insole/ | In stock |
+| `arch_cushion` | Frido Max Comfort Arch Cushion Insoles | ₹599 | Small (4-7 UK), Large (8-11 UK) (blueprint said Small 5-7 / Regular 8-11) | ARCH / mild arch pain, first-timer; sneakers, casual, walking | https://myfrido.com/products/frido-max-comfort-arch-cushion-insoles/ | In stock |
+| `heel_pad_pro` | Frido Orthopedic Heel Pad Pro Insole | ₹599 | No size list on page (blueprint: universal heel fit) | HEEL / morning heel sting; standing and walking shoes | https://myfrido.com/products/frido-orthopedic-heel-pad-pro-insole | In stock |
+| `dual_gel` | Frido Dual Gel Insoles | ₹699 (blueprint said ₹449-699) | Small (5-8 UK), Regular (9-13 UK) | STAND / long standing fatigue; everyday walking, sneakers | https://myfrido.com/products/frido-dual-gel-insoles/ | In stock |
+| `dual_gel_pro` | Frido Dual Gel Pro Insoles | ₹799 | Small (5-8 UK), Large (9-13 UK) | STAND / high-impact fatigue; running, sports, gym | https://myfrido.com/products/frido-dual-gel-pro-insoles/ | In stock |
+| `memory_foam` | Frido Max Comfort Memory Hi-Per Foam Insole | ₹649 | Small (4-8 UK), Large (9-13 UK) | STAND / office foot soreness; formal and tight office shoes | https://myfrido.com/products/frido-max-comfort-memory-hi-per-foam-insole | **Out of stock** |
+
+Product image URLs (from each page's schema data), for SKU cards:
+
+- `arch_rigid`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/Arch_correction_Insole_rigid.jpg?v=1724683439
+- `arch_cushion`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/MCAI_0BG.png?v=1758113507
+- `heel_pad_pro`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/HPP-01-beige.jpg?v=1745922369
+- `dual_gel`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/DualGelInsole-L1-Small-2024_badb6c9e-7b37-4454-beb3-c381f9fa7d98.jpg?v=1758534908
+- `dual_gel_pro`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/DGPI-S-V2-first.jpg?v=1727762950
+- `memory_foam`: https://cdn.shopify.com/s/files/1/0553/0419/2034/files/MFI-02.jpg?v=1719343958
+
+The Memory Hi-Per Foam insole was out of stock on Dec 26. If it is still out of stock at demo time, recommend `dual_gel` for formal/office answers and say so in the reasoning. Keep this behind a config flag, `FALLBACK_IF_OOS`.
+
+### 8.3 Step 1: understand the comment (rules first)
+
+Normalize: lowercase, remove punctuation and emoji, collapse spaces, map common Hinglish spellings.
+
+| Intent | Example triggers |
+| --- | --- |
+| `ARCH` | `arch`, `flat feet`, `flat foot`, `flatfoot`, `chapte pair`, `chipte pair`, `arch pain`, `fallen arch` |
+| `HEEL` | `heel`, `edi`, `edhi`, `heel pain`, `subah heel`, `heel spur` |
+| `STAND` | `stand`, `standing`, `khade`, `khada`, `8 ghante`, `pair jalte`, `thakan`, `tired feet`, `foot fatigue` |
+| `GENERIC_INTEREST` | `link`, `price`, `kitna`, `kaunsa`, `konsa`, `which insole`, `insole`, `size` |
+| `NONE` | anything unrelated (e.g. "nice video") |
+
+Rules:
+- If exactly one intent keyword matches, use it.
+- If the comment came from a known Reel and is only `GENERIC_INTEREST`, use that Reel's keyword.
+- If several intents match, or the comment is `GENERIC_INTEREST` with no Reel context, start the quiz at Q1 with no preset pain.
+- `NONE`: do not DM. Log it.
+- **Optional LLM fallback** (only when the rules are ambiguous): call Sarvam with `sarvam-105b`, temperature 0, asking for strict JSON `{ "intent": "ARCH" | "HEEL" | "STAND" | "GENERIC_INTEREST" | "NONE" }`. If the call fails, start Q1 with no preset. The LLM never picks the SKU; SKU choice stays rule-based.
+
+### 8.4 Steps 2-4: quiz state machine
+
+~~~
+comment (intent) -> public reply + private reply containing Q1 (preset the intent if known)
+awaiting_q1:
+  parse answer -> pain = arch | heel | standing
+  if pain == arch: ask severity ("Pehli baar arch support try kar rahe ho, ya kaafi dard rehta hai?") -> mild | strong
+  else: go to Q2
+awaiting_q2:
+  parse shoe = formal | sneaker | running
+  if size not given yet: ask UK size ("Aapka UK shoe size kya hai? jaise 8")
+awaiting_size:
+  parse integer 3..13 -> recommend
+done:
+  if the user writes again, offer to restart
+~~~
+
+Answer parsing accepts numbers ("1", "2", "3") and English or Hinglish words:
+- Q1: 1 / arch / flat / chapte = arch; 2 / heel / edi = heel; 3 / sole / fatigue / standing / thakan / jalte = standing.
+- Severity (arch only): "pehli baar" / "first time" / "mild" / "halka" = mild; "zyada" / "severe" / "kaafi dard" = strong. If unclear, default to strong (rigid).
+- Q2: 1 / formal / office = formal; 2 / sneaker / walking / casual = sneaker; 3 / running / gym / sports = running.
+- Size: first integer from 3 to 13. If missing after one retry, send the recommendation with that SKU's full size chart instead of one size.
+- Unclear answer: repeat the question once with the numbered options.
+
+Send numbered options as plain text, so the flow does not depend on buttons. The simulator shows the same options as tappable chips.
+
+### 8.5 Step 5: SKU routing table
+
+| Pain (Q1) | Detail | Daily shoe (Q2) | SKU | Size rule (live sizes) |
+| --- | --- | --- | --- | --- |
+| ARCH | strong / fallen arch (default) | any | `arch_rigid` | 3-5 Small, 6-8 Medium, 9-11 Large; above 11, show the size chart instead of a size |
+| ARCH | mild, first-timer | any | `arch_cushion` | 4-7 Small, 8-11 Large |
+| HEEL | morning heel sting | any, unless arch is also mentioned | `heel_pad_pro` | universal heel fit |
+| HEEL | user also mentions flat feet / arch pain | any | `arch_rigid` (blueprint: "or Arch Support Rigid for plantar strain") | as `arch_rigid` |
+| STAND | long standing fatigue | sneaker / walking / everyday | `dual_gel` | 5-8 Small, 9-13 Regular |
+| STAND | high impact | running / gym | `dual_gel_pro` | 5-8 Small, 9-13 Large |
+| STAND | office soreness | formal / office | `memory_foam` (fallback `dual_gel` if out of stock) | 4-8 Small, 9-13 Large |
+
+If a size falls outside a SKU's listed range, still recommend the SKU but show its full size chart and suggest checking it on the product page.
+
+Every recommendation returns: `sku`, `sizeBand`, `reason` (one line, comfort/support language only), `url`, `price`, `inStock`, and `trace` (the rules that fired, shown in the simulator's reasoning panel).
+
+### 8.6 DM copy (Hinglish, claim-safe)
+
+Private reply after the comment (includes Q1):
+
+~~~
+Namaste! Main Joota Masterji ki taraf se likh raha hoon. Aapke pair ke liye sahi insole dhoondhne mein bas 2 sawaal lagenge.
+Sawal 1: Dard sabse zyada kahan hota hai?
+1) Flat feet / arch
+2) Heel (edi)
+3) Poore talwe mein thakan
+Bas number ya jawab likh dijiye.
+~~~
+
+Q2:
+
+~~~
+Sawal 2: Aap roz kaunse joote pehente ho?
+1) Formal / office
+2) Sneakers / walking
+3) Running / gym
+Aur apna UK shoe size bhi bata dijiye (jaise 8).
+~~~
+
+Recommendation (example: STAND + sneakers + UK 8):
+
+~~~
+Aapke liye: Frido Dual Gel Insoles, size Small (5-8 UK).
+Kyun: lambe samay khade rehne aur walking mein dual gel cushioning heel aur pair ke agle hisse ka pressure baantne mein madad karti hai.
+Price: ₹699
+Link: https://myfrido.com/products/frido-dual-gel-insoles/
+~~~
+
+Public comment reply: `Sent you the quick check in DM`
+
+Keep all copy free of cure claims.
+
+### 8.7 Instagram Graph API wiring (real flow, not a mock)
+
+Use **Instagram API with Instagram Login** for the standalone creator handle (host `graph.instagram.com`), or the Facebook Login variant (host `graph.facebook.com`) if the handle is linked to a Facebook Page. Pick one and keep the host and token type consistent.
+
+Permissions (Instagram Login): `instagram_business_basic`, `instagram_business_manage_comments`, `instagram_business_manage_messages`.
+Webhook fields: `comments`, plus `messages` for DM replies.
+
+**Webhook verification (GET):**
+
+~~~
+GET /api/webhooks/instagram?hub.mode=subscribe&hub.verify_token=...&hub.challenge=...
+-> if hub.verify_token === IG_VERIFY_TOKEN, return hub.challenge as plain text; otherwise 403
+~~~
+
+**Events (POST):**
+- Validate `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with the Meta app secret). Reject invalid signatures.
+- Return 200 quickly. De-duplicate by comment ID / message ID using `events.meta_id`.
+- Ignore comments made by the account itself, to avoid loops.
+- Comment event: read the comment ID, commenter ID, text and media ID. Run 8.3. If relevant, send the public reply and the private reply.
+- Message event: read the sender IGSID and text, advance the state machine, send the next DM.
+
+**Private reply to a commenter:**
+
+~~~bash
+curl -X POST "https://graph.instagram.com/<API_VERSION>/<IG_ID>/messages" \
+  -H "Authorization: Bearer <INSTAGRAM_ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{ "recipient": { "comment_id": "<COMMENT_ID>" }, "message": { "text": "<PRIVATE_REPLY_TEXT>" } }'
+~~~
+
+**Follow-up DM (after the user replies):**
+
+~~~bash
+curl -X POST "https://graph.instagram.com/v27.0/<IG_ID>/messages" \
+  -H "Authorization: Bearer <INSTAGRAM_USER_ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{ "recipient": { "id": "<IGSID>" }, "message": { "text": "<TEXT_OR_LINK>" } }'
+~~~
+
+Meta's messaging guide shows `v27.0` in its sample. Use the API version shown in the Meta app dashboard.
+
+**Public reply to a comment:**
+
+~~~
+POST /<IG_COMMENT_ID>/replies?message=<MESSAGE>
+~~~
+
+Meta notes: replies can only be made to top-level comments, and not to hidden comments.
+
+**Mode switch:** `IG_MODE=simulator` (default; no Meta calls, everything logged) or `IG_MODE=live`. The same conversation engine runs in both modes, so the demo works without Meta app review.
+
+If the standalone handle or Meta app is not ready by the demo, the simulator alone still proves the matching logic. Say so plainly in the walkthrough; do not present simulator output as a live Instagram DM.
+
+---
+
+## 9. The 3 approved Hinglish scripts
+
+Use these exactly. Do not rewrite the claims.
+
+### Reel 1: The Wet-Footprint Test (Flat Feet / Arch Collapse)
+
+- Comment keyword: **ARCH**
+- Target SKU: Frido Arch Support Insole Rigid (or Max Comfort Arch Cushion for first-timers)
+- Frame 1 text hook: `Naha kar floor pe pair rakho... poora footprint dikha?`
+- Visual and shelf cue: Joota Masterji holds a worn sneaker showing an inward-worn sole. Frido Arch Support box sits quietly on the wooden shelf behind him. Cutaway: wet footprint comparison (normal curve vs flat imprint).
+
+~~~
+[0-4s | Hook]
+"Naha kar bathroom ke bahar pair rakho. Agar poora geela footprint dikh raha hai, beech mein koi curve nahi - toh aapka joota nahi, aapka arch thak raha hai."
+
+[5-15s | Craft insight]
+"40 saal se joote dekh raha hoon. Log mehnga sneaker le lete hain, par andar ka original insole ek patli foam sheet hota hai. Flat feet mein poora body weight andar ki taraf girta hai - isliye sham tak ghutne aur kamar dono bol jaate hain."
+
+[16-28s | Practical fix]
+"Ek simple kaam karo: purana patla insole nikalo, aur proper arch support wala insole daalo jo pair ke curve ko hold kare aur heel ko lock rakhe. Naya joota lene ki zaroorat nahi."
+
+[29-35s | Comment-to-DM CTA]
+"Apne pair aur jootay ke hisaab se kaunsa insole sahi rahega? Comment mein 'ARCH' likho - main DM mein 2 sawaal pooch kar exact match bhej doonga."
+~~~
+
+### Reel 2: Subah Pehla Kadam Heel Mein Chubhta Hai? (Heel Pain)
+
+- Comment keyword: **HEEL**
+- Target SKU: Frido Orthopedic Heel Pad Pro Insole (or Arch Support Rigid for plantar strain)
+- Frame 1 text hook: `Subah bed se uthte hi heel mein chubhan hoti hai?`
+- Visual and shelf cue: Joota Masterji presses his thumb into the flat hard heel of a formal/casual shoe. Subtle Frido Heel Pad box on the back shelf. Cutaway: heel-strike shock absorption diagram.
+
+~~~
+[0-4s | Hook]
+"Subah bed se neeche pehla kadam rakhte hi heel mein tez chubhan hoti hai? Aur 10 minute chalne ke baad thoda theek lagta hai?"
+
+[5-16s | Craft insight]
+"Isme zyadatar galti hard sole ki hoti hai. Har kadam par aapki heel zameen se takraati hai, aur agar jootay mein deep heel cushioning nahi hai, toh poora impact seedha heel bone par jaata hai."
+
+[17-28s | Practical fix]
+"Sabse pehle ghar par nange pair hard tile par chalna kam karo, aur office ya walking shoes mein ek dedicated orthopedic heel pad ya deep heel-cup insole lagao jo impact absorb kare."
+
+[29-35s | Comment-to-DM CTA]
+"Agar aapko confirm karna hai ki heel pad chahiye ya full arch insole, comment mein 'HEEL' likho - DM mein 30 second mein sahi option bata doonga."
+~~~
+
+### Reel 3: 8 Ghante Khade Rehne Ke Baad Pair Kyun Jalte Hain? (All-Day Fatigue)
+
+- Comment keyword: **STAND**
+- Target SKU: Frido Dual Gel Insoles / Dual Gel Pro / Max Comfort Memory Foam
+- Frame 1 text hook: `8 ghante office ya shop pe khade rehne ke baad pair jalte hain?`
+- Visual and shelf cue: Joota Masterji pulls a paper-thin factory insole out of an office/walking shoe and shows trim-to-fit lines on a dual-gel insole. Frido Dual Gel box visible on the shelf behind.
+
+~~~
+[0-4s | Hook]
+"8 ghante khade rehne ke baad sham ko lagta hai pair mein aag lagi hai? Dekho aapke jootay ke andar kya laga hai."
+
+[5-16s | Craft insight]
+"Yeh dekho - factory ka insole. 2 mahine mein pichak kar kagaz jaisa reh jaata hai. Na shock absorb karta hai, na heel aur ball-of-foot ka pressure baant-ta hai."
+
+[17-28s | Practical fix]
+"Apne hi comfortable jootay mein trim-to-fit dual gel ya memory foam insole daal do. Formal shoes ke liye slim memory foam, aur lambi standing ya walking ke liye dual gel - wahi joota 10 guna aaramdayak lagne lagta hai."
+
+[29-35s | Comment-to-DM CTA]
+"Aap kaunsa joota roz pehente ho - formal, sneaker ya running? Comment mein 'STAND' likho, DM mein exact insole aur size guide bhej deta hoon."
+~~~
+
+`content/scripts.json` shape:
+
+~~~json
+[
+  {
+    "id": "reel_1",
+    "keyword": "ARCH",
+    "frame1Hook": "Naha kar floor pe pair rakho... poora footprint dikha?",
+    "segments": [
+      { "label": "hook", "start": 0, "end": 4, "text": "Naha kar bathroom ke bahar pair rakho. ..." }
+    ],
+    "tts_text": "<Devanagari-Hindi + Latin-English version, reviewed>"
+  }
+]
+~~~
+
+---
+
+## 10. UI screens and user flows
+
+All screens use the Section 3 tokens: white background, Outfit, ink text, yellow primary buttons with 12px radius, 16px cards.
+
+### 10.1 Demo home (`/`)
+
+- Sticky white header with the title "Joota Masterji: AI Creator Demo" (text only; do not use the Frido logo unless the owner provides it) and a small tag "Insoles and foot pain".
+- Section "3 Sample Reels": three vertical 9:16 video cards (16px radius, light shadow), each with a keyword pill (ARCH / HEEL / STAND) in the tag style (`#EAF2FC` background, `#4674AD` text), the title, and the target SKU.
+- Section "Try the comment-to-DM flow": the simulator (10.2).
+- Section "How it works": the 6 pipeline stages as a simple stepper.
+- Footer on `#F8F8F8` with the claim-safety note.
+
+### 10.2 Comment-to-DM simulator
+
+Desktop layout: left column is a mock Instagram Reel with a comment box below it; right column is a mock Instagram DM thread. On mobile they stack.
+
+Flow:
+1. User picks a Reel (tabs: Reel 1 / Reel 2 / Reel 3).
+2. User types a comment, or taps a sample chip ("ARCH", "heel pain subah", "8 ghante khade rehne ke baad pair dukhte hain", "price?").
+3. The comment appears under the Reel, with the public reply "Sent you the quick check in DM".
+4. The DM thread shows the private reply with Q1, then Q2 and size, with tappable option chips styled like myfrido.com size chips (6px radius, 1.25px border `#EAEAEA`) plus a free-text input.
+5. The final DM shows a **SKU card** styled like a myfrido.com product card: product image, name, price, size band, one-line reason, and a yellow "View on MyFrido" button linking to the product URL.
+6. A collapsible "Why this match" panel shows the reasoning trace: detected intent, Q1 answer, Q2 answer, size, rule fired, SKU, size band. This shows Saiyed and Arsh how the matching works.
+
+API: `POST /api/simulate` with `{ sessionId, reelId?, text }` returns `{ messages: [...], options?: [...], recommendation?: {...}, trace: [...] }`.
+
+### 10.3 Optional admin view (`/admin`)
+
+Read-only table of conversations and events from SQLite, plus per-Reel generation cost. Useful for the walkthrough.
+
+---
+
+## 11. Environment variables
+
+~~~
+# .env.example
+
+# Sarvam AI (TTS, and optional LLM fallback)
+SARVAM_API_KEY=
+SARVAM_TTS_MODEL=bulbul:v3
+SARVAM_TTS_SPEAKER=ratan
+
+# fal.ai (persona image + avatar video)
+FAL_KEY=
+AVATAR_MODEL=fal-ai/kling-video/ai-avatar/v2/standard
+# Runner-up: heygen/avatar-6/turbo/image-to-video
+
+# Instagram / Meta (only for IG_MODE=live)
+IG_MODE=simulator
+IG_GRAPH_HOST=graph.instagram.com
+IG_API_VERSION=
+IG_ID=
+INSTAGRAM_ACCESS_TOKEN=
+META_APP_SECRET=
+IG_VERIFY_TOKEN=
+
+# Behaviour
+LLM_FALLBACK=off
+FALLBACK_IF_OOS=on
+DATABASE_PATH=./data/frido.db
+~~~
+
+Never commit `.env`. Never print keys in logs or in the UI.
+
+---
+
+## 12. Build steps
+
+1. **Scaffold:** `npx create-next-app@latest frido-masterji --ts --app`. Add `better-sqlite3` and `@fal-ai/client`. Check `ffmpeg -version`.
+2. **Design system:** add the Section 3.4 variables, the Outfit font, header, buttons, cards and chips.
+3. **SKU data and matcher:** `lib/skus.ts`, normalization, rules, state machine, DM copy. Write unit tests for the routing table in 8.5 (at least 12 cases, including Hinglish spellings, numeric answers, missing size and the out-of-stock fallback).
+4. **Simulator UI and `/api/simulate`.** This is the top priority, so finish it before the video work.
+5. **Instagram webhook routes** with signature check, verification, de-duplication and the `IG_MODE` switch. Test with saved sample payloads in simulator mode; test live only if the owner provides Meta app and handle access.
+6. **Persona image:** create and lock `content/persona/masterji.png`.
+7. **TTS:** prepare the Devanagari TTS text, audition voices (6.2), lock one, generate the 3 WAVs.
+8. **Avatar bake-off:** 8-10 s hook on the primary and the runner-up, pick one, then generate the 3 full avatar clips.
+9. **Assembly:** captions, B-roll, frame 1 hook, end card. Export 3 MP4s to `content/reels/` and `public/reels/`.
+10. **QA:** pronunciation, lip-sync, claim safety, caption timing, and that each link opens the right product page.
+11. **README:** setup, env vars, commands, how to run the simulator, how to switch to live Instagram.
+
+Blueprint schedule for reference: Day 1 (Sat, Dec 26) persona and scripts; Day 2 (Sun, Dec 27) comment-to-DM matcher first; Day 3 (Mon, Dec 28) generate the 3 Reels; Day 4 (Tue, Dec 29) QA and a 3-minute walkthrough; Day 5 (Dec 30-31) deliver to Saiyed and Arsh.
+
+---
+
+## 13. Acceptance checklist
+
+- [ ] `npm install && npm run dev` starts the app with no external database.
+- [ ] UI uses Outfit, white background, ink `#101820` text, yellow `#FFD100` primary buttons with 12px radius, and 16px cards, matching myfrido.com.
+- [ ] The 3 Reels play in the UI, vertical 1080x1920, about 35 s each, with the same Masterji persona and the same Sarvam voice.
+- [ ] Frame 1 shows the Hinglish hook text; captions are readable; the end card shows the comment keyword.
+- [ ] Frido boxes are visible but subtle on the shelf; no cure claims anywhere.
+- [ ] Typing "ARCH", "HEEL" or "STAND" in the simulator runs the quiz and returns the correct SKU, size band and live MyFrido link.
+- [ ] Free-text Hinglish comments ("subah uthte hi edi mein dard") map to the right intent.
+- [ ] All 6 SKUs can be reached through some answer path.
+- [ ] Size bands follow the live product pages (8.2).
+- [ ] An out-of-stock SKU falls back as configured.
+- [ ] The reasoning panel shows the trace for each recommendation.
+- [ ] Webhook verification, signature validation and de-duplication work; simulator mode needs no Meta credentials.
+- [ ] Paid API outputs are cached; re-running assembly does not regenerate audio or video.
+- [ ] README documents setup and costs.
+
+---
+
+## 14. Guardrails
+
+- Do not publish, post, DM real users, or email anyone. Generate files and run locally; the owner decides what gets shared.
+- Do not invent SKUs, prices, URLs, colors or API prices. If a live value differs from this spec, use the live value and note the change.
+- Keep medical claims out of scripts, captions and DMs.
+- Keep API keys server-side only.
+- Keep the persona, voice and avatar model consistent across all 3 Reels.
