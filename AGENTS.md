@@ -9,7 +9,8 @@ Read `README.md`, then `docs/ARCHITECTURE.md`. Those two give the full picture; 
   values in code; never echo them. Scripts that discover IDs write them with `scripts/lib/env.ts`.
 - **Paid and public actions need the owner's explicit OK each time:** `npm run reels` without `--dry-run` or
   `--avatar still` (fal.ai charges per second), and `npm run ig:publish` without `--dry-run` (posts publicly).
-  `--dry-run` first, always.
+  `--dry-run` first, always. In the Studio, the owner's click on "Render final" or "Post Reel" (each behind a
+  confirm) is that OK; never call those API actions yourself without it.
 - **Live Instagram:** with `IG_MODE=live`, a running dev server answers real people. Test copy changes in the
   simulator (`/`) first.
 
@@ -22,6 +23,7 @@ Read `README.md`, then `docs/ARCHITECTURE.md`. Those two give the full picture; 
 | Which product is recommended | `route()` in `lib/matcher/conversation.ts` | update the table in `docs/CONVERSATION.md` |
 | Prices, sizes, stock, URLs | `lib/skus.ts` | bump `checkedAt` |
 | Reel scripts, B-roll per section | `content/scripts.json`; titles shown on the site are in `lib/reels.ts` | keep both in sync |
+| Studio script writer prompt / checks | `lib/studio/generate.ts`, `lib/studio/script.ts` | add a case to `tests/studio.test.ts` |
 | A new avatar provider | `lib/media/avatar/providers.ts` | see `docs/REEL_PIPELINE.md#adding-a-provider` |
 | Instagram API calls | `lib/instagram/graph.ts` (transport), `client.ts` (messaging) | never call `fetch` on Meta elsewhere |
 | Schema | `lib/db.ts` → `migrate()` | additive only (`CREATE ... IF NOT EXISTS`, new columns nullable) |

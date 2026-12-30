@@ -14,7 +14,7 @@ export function AutoRefresh({ every = 4000 }: { every?: number }) {
     return () => clearInterval(id);
   }, [on, every, router]);
   return (
-    <button className={`live${on ? "" : " off"}`} onClick={() => setOn((v) => !v)} style={{ background: "none", border: 0, cursor: "pointer" }}>
+    <button className={`c-live${on ? "" : " off"}`} onClick={() => setOn((v) => !v)} title={on ? "Pause live updates" : "Resume live updates"}>
       <i /> {on ? "Live" : "Paused"}
     </button>
   );

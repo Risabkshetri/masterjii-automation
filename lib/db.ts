@@ -6,7 +6,7 @@ import type { Conversation } from "./matcher/conversation";
 const DB_PATH = path.resolve(/*turbopackIgnore: true*/ process.env.DATABASE_PATH ?? "./data/frido.db");
 
 const g = globalThis as unknown as { __fridoDb?: Database.Database; __fridoSchema?: number };
-const SCHEMA = 2;
+const SCHEMA = 4;
 
 export function db(): Database.Database {
   if (g.__fridoDb && g.__fridoSchema === SCHEMA) return g.__fridoDb;
@@ -63,7 +63,26 @@ function migrate(d: Database.Database) {
       updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS events_conversation ON events(conversation_id, id);
+    CREATE TABLE IF NOT EXISTS drafts (
+      id TEXT PRIMARY KEY,      -- also the reel ID in scripts.json and public/reels once approved
+      status TEXT NOT NULL,     -- draft | approved | published
+      context TEXT NOT NULL,    -- the brief the owner typed
+      script TEXT NOT NULL,     -- JSON ReelScript
+      job TEXT,                 -- render_preview | render_final | publish (last job run)
+      job_state TEXT,           -- running | done | failed
+      job_log TEXT,
+      video_kind TEXT,          -- preview | final: what public/reels/<id>.mp4 currently holds
+      video_seconds REAL,
+      media_id TEXT,
+      permalink TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
+  // origin: "studio" (written from a brief) or "import" (a hand-written script opened in the Studio). SQLite has no
+  // ADD COLUMN IF NOT EXISTS, so check first.
+  const cols = d.prepare("PRAGMA table_info(drafts)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "origin")) d.exec("ALTER TABLE drafts ADD COLUMN origin TEXT");
   g.__fridoSchema = SCHEMA;
   return d;
 }
@@ -260,3 +279,101 @@ export function stats() {
     ),
   };
 }
+
+/** Conversations started and matched per day (IST), oldest first, for the overview chart. Days with none are 0. */
+export function dailyActivity(days = 14): { day: string; started: number; matched: number }[] {
+  const rows = db()
+    .prepare(
+      `SELECT date(created_at, '+5 hours', '+30 minutes') day, COUNT(*) started, SUM(recommended_sku IS NOT NULL) matched
+       FROM conversations WHERE created_at >= datetime('now', ?) GROUP BY 1`,
+    )
+    .all(`-${days} days`) as { day: string; started: number; matched: number }[];
+  const by = new Map(rows.map((r) => [r.day, r]));
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(Date.now() + 5.5 * 3600_000 - i * 86400_000).toISOString().slice(0, 10);
+    out.push({ day, started: by.get(day)?.started ?? 0, matched: by.get(day)?.matched ?? 0 });
+  }
+  return out;
+}
+
+export type ActivityRow = EventRow & { channel: string | null; username: string | null; name: string | null; state: string | null };
+
+/** Latest messages across all conversations, for the overview feed. */
+export function recentActivity(limit = 12): ActivityRow[] {
+  return db()
+    .prepare(
+      `SELECT e.*, c.channel, c.state, p.username, p.name FROM events e
+       LEFT JOIN conversations c ON c.id = e.conversation_id LEFT JOIN profiles p ON p.id = e.conversation_id
+       ORDER BY e.id DESC LIMIT ?`,
+    )
+    .all(limit) as ActivityRow[];
+}
+
+// ---------- Studio drafts (context -> script -> review -> render -> publish) ----------
+
+export type DraftStatus = "draft" | "approved" | "published";
+export type DraftJob = "render_preview" | "render_final" | "publish";
+
+export type DraftRow = {
+  id: string;
+  status: DraftStatus;
+  context: string;
+  script: string;
+  job: DraftJob | null;
+  job_state: "running" | "done" | "failed" | null;
+  job_log: string | null;
+  video_kind: "preview" | "final" | null;
+  video_seconds: number | null;
+  media_id: string | null;
+  permalink: string | null;
+  origin: "studio" | "import" | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export function listDrafts(): DraftRow[] {
+  return db().prepare("SELECT * FROM drafts ORDER BY created_at DESC").all() as DraftRow[];
+}
+
+export function getDraft(id: string): DraftRow | null {
+  return (db().prepare("SELECT * FROM drafts WHERE id = ?").get(id) as DraftRow | undefined) ?? null;
+}
+
+export function createDraft(id: string, context: string, script: unknown, o: { origin?: "studio" | "import"; status?: DraftStatus } = {}) {
+  const t = now();
+  db()
+    .prepare("INSERT INTO drafts (id, status, context, script, origin, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(id, o.status ?? "draft", context, JSON.stringify(script), o.origin ?? "studio", t, t);
+}
+
+/** Production row the pipeline wrote for a reel (length, avatar model), if it was ever rendered. */
+export function reelProduction(id: string) {
+  return (db().prepare("SELECT duration_s, avatar_model FROM reels WHERE id = ?").get(id) as { duration_s: number | null; avatar_model: string | null } | undefined) ?? null;
+}
+
+type DraftPatch = Partial<Omit<DraftRow, "id" | "created_at" | "updated_at" | "script">> & { script?: unknown };
+
+const DRAFT_COLS = new Set<string>([
+  "status", "context", "script", "job", "job_state", "job_log", "video_kind", "video_seconds", "media_id", "permalink",
+]);
+
+export function updateDraft(id: string, patch: DraftPatch) {
+  // Column names go into the SQL text, so only known columns pass.
+  const cols = (Object.keys(patch) as (keyof DraftPatch)[]).filter((c) => DRAFT_COLS.has(c));
+  if (!cols.length) return;
+  const vals = cols.map((c) => (c === "script" ? JSON.stringify(patch.script) : (patch[c] as unknown)));
+  db()
+    .prepare(`UPDATE drafts SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`)
+    .run(...vals, now(), id);
+}
+
+/** Jobs run in a separate process and stream their log here, so the Studio can poll it. */
+export function appendJobLog(id: string, line: string) {
+  db().prepare("UPDATE drafts SET job_log = COALESCE(job_log, '') || ? || char(10), updated_at = ? WHERE id = ?").run(line, now(), id);
+}
+
+export function deleteDraft(id: string) {
+  db().prepare("DELETE FROM drafts WHERE id = ?").run(id);
+}
+

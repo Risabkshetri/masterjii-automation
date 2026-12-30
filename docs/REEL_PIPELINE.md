@@ -1,6 +1,6 @@
 # Reel pipeline
 
-`npm run reels` turns `content/scripts.json` into finished Reels in `public/reels/`. The code is in
+`npm run reels` (or the Studio) turns `content/scripts.json` into finished Reels in `public/reels/`. The code is in
 `lib/media/pipeline.ts`; `scripts/reels.ts` only parses flags.
 
 ## Stages
@@ -66,6 +66,10 @@ their clips are regenerated as well. Changing the persona image regenerates ever
 `--force tts` or `--force avatar` regenerates a stage regardless (avatar = paid).
 
 ## Typical workflows
+
+From the browser: `/admin/studio` (write a brief, review the script, preview, final render, post; see
+[STUDIO.md](STUDIO.md)). The Studio's preview is the `still` provider and its final render is the default chain. From the
+terminal:
 
 ```bash
 npm run check-keys                                   # keys work?

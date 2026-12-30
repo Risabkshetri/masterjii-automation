@@ -40,11 +40,12 @@ Instagram professional account. It was last done for `@masterjii.demo` on 2026-1
    through the tunnel. In the Meta app → Webhooks: set the callback URL it prints and the verify token, and subscribe
    to `comments` and `messages`. Then run `npm run ig:check -- --subscribe` once.
 7. **Publish the app** (App Dashboard → Publish), and set `IG_MODE=live`.
-8. **Post a Reel:** `npm run ig:publish -- --reel 1 --dry-run`, then without `--dry-run`. This is public. It records
+8. **Post a Reel:** from the Studio (`/admin/studio` → Post Reel), or `npm run ig:publish -- --reel 1 --dry-run`, then
+   without `--dry-run`. This is public, and the tunnel must be running so Instagram can fetch the video. It records
    the media ID in `IG_MEDIA_MAP`. Reels posted by hand get mapped with `npm run ig:check -- --write`, which reads the
    "Comment ARCH" line in the caption.
 9. **Test:** comment `ARCH` on the Reel from the tester account. You should get a public reply, a DM, and buttons on
-   the next question. `/admin` shows the conversation live.
+   the next question. `/admin/inbox` shows the conversation live.
 
 ## Going to production (Frido's account)
 

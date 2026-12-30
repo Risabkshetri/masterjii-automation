@@ -88,5 +88,35 @@
         "tts": "आप कौनसा जूता रोज़ पहनते हो — formal, sneaker या running? Comment में Stand लिखो, DM में exact insole और size guide भेज देता हूँ।"
       }
     ]
+  },
+  {
+    "id": "reel_4",
+    "keyword": "STAND",
+    "title": "10 Ghante Chappal Mein Khade Rehne Se Pair Kyun Dard Karein?",
+    "frame1Hook": "10 ghante khade rehne ke baad pair jalte hain?",
+    "segments": [
+      {
+        "label": "hook",
+        "text": "10 ghante delivery ya shop pe khade rehne ke baad pair mein jalan aur thakan kyun hoti hai? Andar dekhiye.",
+        "tts": "दस घंटे delivery या shop पे खड़े रहने के बाद पैर में जलन और थकान क्यों होती है? अंदर देखिए।"
+      },
+      {
+        "label": "craft_insight",
+        "text": "Joota Masterji ke chaalis saal ke tajurbe se - sasti flat chappal ka talwa patla hota hai aur purana insole dhakka sahi nahi pata. Heel aur talu par dabaav ek jagah jama hota hai, isliye shaam ko pair jalne lagte hain.",
+        "tts": "जूता मास्टरजी के चालीस साल के तजुर्बे से — सस्ती flat चप्पल का तलवा पतला होता है और पुराना insole धक्का सही नहीं पाता। Heel और तालु पर दबाव एक जगह जमा होता है, इसलिए शाम को पैर जलने लगते हैं।",
+        "broll": "r3_flat"
+      },
+      {
+        "label": "practical_fix",
+        "text": "Apne daily jooton mein trim-to-fit Frido insole daal lo. Formal ke liye slim memory foam, aur lambi standing ya walking ke liye dual gel insole lo. Wahi joota din bhar aaramdayak lagne lagta hai.",
+        "tts": "अपने daily जूतों में trim-to-fit Frido insole डाल लो। Formal के लिए slim memory foam, और लंबी standing या walking के लिए dual gel insole लो। वही जूता दिन भर आरामदायक लगने लगता है।",
+        "broll": "r3_trim"
+      },
+      {
+        "label": "cta",
+        "text": "Aap kaunsa joota roz pehente ho? Comment mein STAND likho, DM mein main exact match bhejunga aur do sawal puchunga.",
+        "tts": "आप कौनसा जूता रोज़ पहनते हो? Comment में STAND लिखो, DM में मैं exact match भेजूँगा और दो सवाल पूछूँगा।"
+      }
+    ]
   }
 ]

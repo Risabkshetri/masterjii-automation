@@ -67,6 +67,21 @@ export async function loadScripts(root: string): Promise<ReelScript[]> {
   return JSON.parse(await fsp.readFile(path.join(root, "content", "scripts.json"), "utf8")) as ReelScript[];
 }
 
+/** Add or replace one script in content/scripts.json (the Studio does this on approval, so the CLIs see it too). */
+export async function saveScript(root: string, script: ReelScript) {
+  const all = await loadScripts(root);
+  const i = all.findIndex((s) => s.id === script.id);
+  if (i >= 0) all[i] = script;
+  else all.push(script);
+  await fsp.writeFile(path.join(root, "content", "scripts.json"), JSON.stringify(all, null, 2) + "\n");
+}
+
+export async function removeScript(root: string, id: string) {
+  const all = await loadScripts(root);
+  const rest = all.filter((s) => s.id !== id);
+  if (rest.length !== all.length) await fsp.writeFile(path.join(root, "content", "scripts.json"), JSON.stringify(rest, null, 2) + "\n");
+}
+
 export async function buildReel(script: ReelScript, o: BuildOptions): Promise<BuildReport> {
   const d = dirs(o.root);
   const log = (m: string) => (o.log ?? console.log)(`  ${m}`);

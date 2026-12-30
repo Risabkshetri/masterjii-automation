@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joota Masterji architecture</title>
+<meta name="claude:search" content="A one-page, plain-language system architecture of Joota Masterji, an AI creator for Frido insoles. A large diagram shows how Reels are made and posted, and how Instagram comments become DM conversations that end in an insole match. Below it: the journey step by step, the parts, design decisions, costs and next steps. Also known as a system overview or architecture diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#18181b,#f4f4f5);--muted:light-dark(#5f5f69,#a1a1aa);--line:light-dark(#e4e4e7,#2e2e33);--card:light-dark(#ffffff,#1a1a1d);--soft:light-dark(#f6f6f7,#18181b);--y:#ffd100;--yd:#18181b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--y);color:#18181b;padding-bottom:clamp(20px,3vw,36px)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 14px}
+header p{font-size:18px;max-width:760px;margin:0}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;letter-spacing:-.02em;margin:0 0 18px;font-weight:750}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;margin-top:22px}
+nav.scroll a{flex:none;color:#18181b;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgb(255 255 255 / .55)}
+nav.scroll a:hover{background:#fff}
+figure{margin:0}
+.dia{background:var(--soft);border-bottom:1px solid var(--line)}
+.dia .scroll{overflow-x:auto}
+svg.arch{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figcaption{color:var(--muted);font-size:15px;max-width:820px;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:26px;border-top:2px solid var(--ink)}
+.legend i.d{border-top-style:dashed}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+ol.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+ol.steps b{display:block;font-size:16px;margin-bottom:2px}
+ol.steps span{color:var(--muted);font-size:15px}
+.n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--ink);color:var(--bg)}
+.n.y{background:var(--y);color:#18181b}
+.phase{font-size:14px;font-weight:600;color:var(--muted);margin:22px 0 10px}
+.phase:first-of-type{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+td code,p code{font-size:13px;background:var(--soft);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.why{border-top:3px solid var(--ink);padding-top:14px}
+.why b{display:block;font-size:17px;margin-bottom:4px}
+.why p{margin:0;color:var(--muted);font-size:15.5px}
+.cost{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cost .bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.cost .bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.cost .bar i.y{background:var(--y)}
+.cost b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-weight:500}.cost{grid-template-columns:minmax(0,1fr) auto}.cost .bar{grid-column:1/-1;order:3}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>How Joota Masterji works</h1>
+    <p>Two halves that meet at Instagram. On the left, you turn an idea into a posted Reel. On the right, every comment on that Reel becomes a short DM chat that ends with the right Frido insole, size and link.</p>
+    <nav class="scroll" aria-label="Sections">
+      <a href="#journey">The journey</a>
+      <a href="#parts">The parts</a>
+      <a href="#why">Why it's built this way</a>
+      <a href="#costs">What costs money</a>
+      <a href="#next">What's next</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band dia">
+  <div class="wrap">
+    <figure>
+      <div class="scroll">
+      <svg class="arch" viewBox="0 24 1200 696" role="img" aria-label="Reels are written, approved, rendered and posted on the left; Instagram sits in the middle; comments flow through a webhook to a rule-based bot that picks an insole and replies in DM on the right; a database underneath feeds the console.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- column headings -->
+        <g font-size="13" font-weight="700" fill="currentColor" opacity=".6">
+          <text x="40" y="52">MAKE REELS · you + the Studio</text>
+          <text x="600" y="52" text-anchor="middle">WHERE THEY MEET</text>
+          <text x="1160" y="52" text-anchor="end">ANSWER COMMENTS · automatic</text>
+        </g>
+
+        <!-- left column -->
+        <g font-family="Inter,sans-serif">
+          <g>
+            <rect x="40" y="80" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+            <circle cx="72" cy="112" r="15" fill="currentColor"/><text x="72" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">1</text>
+            <text x="98" y="107" font-size="15" font-weight="700" fill="currentColor">You write a brief</text>
+            <text x="98" y="127" font-size="12.5" fill="var(--muted)">In the Studio page of the console</text>
+          </g>
+          <g>
+            <rect x="40" y="174" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+            <circle cx="72" cy="206" r="15" fill="currentColor"/><text x="72" y="211" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">2</text>
+            <text x="98" y="201" font-size="15" font-weight="700" fill="currentColor">AI writes the script</text>
+            <text x="98" y="221" font-size="12.5" fill="var(--muted)">Sarvam AI · Hinglish captions + Hindi voice</text>
+          </g>
+          <g>
+            <rect x="40" y="268" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="72" cy="300" r="15" fill="currentColor"/><text x="72" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">3</text>
+            <text x="98" y="295" font-size="15" font-weight="700" fill="currentColor">You edit and approve</text>
+            <text x="98" y="315" font-size="12.5" fill="var(--muted)">Blocked if it has cure claims or no keyword</text>
+          </g>
+          <g>
+            <rect x="40" y="362" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+            <circle cx="72" cy="394" r="15" fill="currentColor"/><text x="72" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">4</text>
+            <text x="98" y="389" font-size="15" font-weight="700" fill="currentColor">The video is made</text>
+            <text x="98" y="409" font-size="12.5" fill="var(--muted)">Voice (Sarvam) · talking avatar (fal.ai) · captions</text>
+          </g>
+          <g>
+            <rect x="40" y="456" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+            <circle cx="72" cy="488" r="15" fill="currentColor"/><text x="72" y="493" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">5</text>
+            <text x="98" y="483" font-size="15" font-weight="700" fill="currentColor">The Reel is posted</text>
+            <text x="98" y="503" font-size="12.5" fill="var(--muted)">Caption: "Comment ARCH, HEEL or STAND"</text>
+          </g>
+          <g stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)">
+            <line x1="220" y1="144" x2="220" y2="172"/>
+            <line x1="220" y1="238" x2="220" y2="266"/>
+            <line x1="220" y1="332" x2="220" y2="360"/>
+            <line x1="220" y1="426" x2="220" y2="454"/>
+          </g>
+        </g>
+
+        <!-- Instagram hub -->
+        <g>
+          <rect x="490" y="150" width="220" height="300" rx="20" fill="var(--y)"/>
+          <rect x="580" y="178" width="40" height="40" rx="12" fill="none" stroke="#18181b" stroke-width="2.4"/>
+          <circle cx="600" cy="198" r="9" fill="none" stroke="#18181b" stroke-width="2.4"/>
+          <circle cx="611" cy="187" r="2" fill="#18181b"/>
+          <text x="600" y="248" text-anchor="middle" font-size="22" font-weight="800" fill="#18181b">Instagram</text>
+          <g font-size="13" fill="#18181b" text-anchor="middle">
+            <text x="600" y="282">The Reel goes live</text>
+            <text x="600" y="304">People comment</text>
+            <text x="600" y="326">DMs go back and forth</text>
+          </g>
+          <line x1="514" y1="350" x2="686" y2="350" stroke="#18181b" stroke-opacity=".25"/>
+          <g font-size="11.5" fill="#18181b" text-anchor="middle" opacity=".8">
+            <text x="600" y="374">Each post is linked to</text>
+            <text x="600" y="391">one DM keyword, so a bare</text>
+            <text x="600" y="408">"yes" still lands in the</text>
+            <text x="600" y="425">right conversation</text>
+          </g>
+        </g>
+
+        <!-- left -> hub -->
+        <path d="M400 488 H448 V420 H486" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="455" y="458" font-size="12" fill="currentColor" font-weight="600">posts</text>
+
+        <!-- right column -->
+        <g>
+          <rect x="800" y="174" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+          <circle cx="832" cy="206" r="15" fill="var(--y)"/><text x="832" y="211" text-anchor="middle" font-size="13" font-weight="700" fill="#18181b">6</text>
+          <text x="858" y="201" font-size="15" font-weight="700" fill="currentColor">Webhook receives it</text>
+          <text x="858" y="221" font-size="12.5" fill="var(--muted)">Checks it really came from Meta</text>
+        </g>
+        <g>
+          <rect x="800" y="268" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+          <circle cx="832" cy="300" r="15" fill="var(--y)"/><text x="832" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#18181b">7</text>
+          <text x="858" y="295" font-size="15" font-weight="700" fill="currentColor">The bot brain</text>
+          <text x="858" y="315" font-size="12.5" fill="var(--muted)">Fixed rules + a 2-question quiz, in Hinglish</text>
+        </g>
+        <g>
+          <rect x="800" y="362" width="360" height="64" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+          <circle cx="832" cy="394" r="15" fill="var(--y)"/><text x="832" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#18181b">8</text>
+          <text x="858" y="389" font-size="15" font-weight="700" fill="currentColor">Insole catalogue</text>
+          <text x="858" y="409" font-size="12.5" fill="var(--muted)">Picks the product, size band, price and link</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)">
+          <line x1="980" y1="238" x2="980" y2="266"/>
+          <line x1="980" y1="332" x2="980" y2="360"/>
+        </g>
+        <path d="M710 206 H796" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="753" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">comment / DM</text>
+        <path d="M798 300 H714" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="753" y="290" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">replies in DM</text>
+
+        <!-- database -->
+        <g>
+          <rect x="40" y="560" width="1120" height="60" rx="12" fill="var(--card)" stroke="currentColor" stroke-opacity=".25"/>
+          <g fill="none" stroke="currentColor" stroke-width="1.8">
+            <ellipse cx="78" cy="580" rx="14" ry="5"/>
+            <path d="M64 580 V600 a14 5 0 0 0 28 0 V580"/>
+            <path d="M64 590 a14 5 0 0 0 28 0"/>
+          </g>
+          <text x="106" y="586" font-size="15" font-weight="700" fill="currentColor">Database</text>
+          <text x="106" y="606" font-size="12.5" fill="var(--muted)">One SQLite file: Reel drafts, every conversation and message, render costs</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#ar)" fill="none">
+          <line x1="220" y1="520" x2="220" y2="557"/>
+          <line x1="980" y1="426" x2="980" y2="557"/>
+          <line x1="600" y1="620" x2="600" y2="651"/>
+        </g>
+        <text x="232" y="545" font-size="12" fill="var(--muted)">saves drafts + videos</text>
+        <text x="992" y="500" font-size="12" fill="var(--muted)">logs every message</text>
+
+        <!-- console -->
+        <g>
+          <rect x="330" y="654" width="540" height="56" rx="12" fill="currentColor"/>
+          <text x="600" y="678" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bg)">The console you use</text>
+          <text x="600" y="698" text-anchor="middle" font-size="12.5" fill="var(--bg)" opacity=".75">Overview · Inbox · Studio · Reels · Integrations</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Left: you decide what gets made and posted, and nothing costs money or goes public without your click. Right: once a Reel is live, the bot answers on its own, using fixed rules rather than a guessing AI. Underneath: one database that the console reads.</figcaption>
+      <div class="legend">
+        <span><i></i> work moving forward</span>
+        <span><i class="d"></i> saved for the console</span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="journey">
+  <div class="wrap">
+    <h2>The journey, step by step</h2>
+    <p class="phase">Making a Reel (you are in charge)</p>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Write a brief</b><span>A few sentences: who it's for and what pain it explains. Pick a DM keyword or let Masterji choose.</span></div></li>
+      <li><span class="n">2</span><div><b>Get a script</b><span>The AI writes 4 parts (hook, why it happens, the fix, call to action) in about 40 seconds.</span></div></li>
+      <li><span class="n">3</span><div><b>Review and approve</b><span>Edit any line or ask for a rewrite. Approval is blocked if a check fails.</span></div></li>
+      <li><span class="n">4</span><div><b>Render</b><span>A free preview first to check captions and timing, then the paid lip-synced final.</span></div></li>
+      <li><span class="n">5</span><div><b>Post</b><span>One click posts it to Instagram and remembers which keyword the post uses.</span></div></li>
+    </ol>
+    <p class="phase">Answering comments (fully automatic)</p>
+    <ol class="steps">
+      <li><span class="n y">6</span><div><b>Someone comments</b><span>"ARCH", or just "mere chapte pair hain". Instagram tells our webhook in under a second.</span></div></li>
+      <li><span class="n y">7</span><div><b>The bot asks 2 questions</b><span>Where it hurts, then which shoes and size, with tap-to-answer buttons.</span></div></li>
+      <li><span class="n y">8</span><div><b>The exact insole</b><span>One Frido product, the right size band, the price and the link. Typing "team" hands over to a person.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="parts" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>The parts</h2>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>What it does, in plain words</th><th>Built with</th></tr></thead>
+      <tbody>
+        <tr><td>Console</td><td>The web app you use: numbers, the inbox of chats, the Studio for making Reels, the Reel library, and a health check of every connection.</td><td>Next.js, runs on this laptop</td></tr>
+        <tr><td>Script writer</td><td>Turns your brief into a Reel script in Masterji's voice. Only writes words; you approve them.</td><td>Sarvam AI chat model</td></tr>
+        <tr><td>Video factory</td><td>Reads the script aloud, makes a talking-avatar video from Masterji's portrait, adds captions and diagrams.</td><td>Sarvam voice, fal.ai (Kling, OmniHuman backup), ffmpeg</td></tr>
+        <tr><td>Publisher</td><td>Uploads the finished video to Instagram and links the post to its DM keyword.</td><td>Instagram Graph API</td></tr>
+        <tr><td>Tunnel</td><td>Gives the laptop a public web address, so Instagram can reach the webhook and fetch videos.</td><td>ngrok</td></tr>
+        <tr><td>Webhook</td><td>The door Instagram knocks on for every comment and DM. Checks the signature, answers at once, then works.</td><td><code>app/api/webhooks/instagram</code></td></tr>
+        <tr><td>Bot brain</td><td>Understands Hinglish answers, runs the quiz, and decides the product with fixed, tested rules.</td><td><code>lib/matcher</code></td></tr>
+        <tr><td>Catalogue</td><td>Every Frido insole: name, price, size bands, stock and link.</td><td><code>lib/skus.ts</code></td></tr>
+        <tr><td>Database</td><td>Remembers drafts, conversations, messages and costs.</td><td>SQLite (one file)</td></tr>
+        <tr><td>Simulator</td><td>Lets anyone try the DM flow on the website, using the same bot brain, without Instagram.</td><td>Public site <code>/</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>Why it's built this way</h2>
+    <div class="grid2">
+      <div class="why"><b>Rules pick the product, not AI</b><p>Every recommendation can be explained and tested, and the bot can never make a medical claim. AI only writes Reel scripts, and a person approves them.</p></div>
+      <div class="why"><b>You click before money is spent</b><p>The final render (paid) and posting (public) each need a separate click and a confirm that shows the cost. Previews are free.</p></div>
+      <div class="why"><b>One bot, two doors</b><p>The website simulator and real Instagram use exactly the same brain, so what you test is what customers get.</p></div>
+      <div class="why"><b>Instagram's rules are built in</b><p>One private reply per comment, follow-ups only inside the 24-hour window, and "team" or "stop" always silences the bot.</p></div>
+      <div class="why"><b>Three keywords, many Reels</b><p>ARCH, HEEL and STAND each have their own DM quiz. Any new Reel uses one of them, so it works with no bot changes.</p></div>
+      <div class="why"><b>Nothing paid is done twice</b><p>Voice and video clips are cached. Re-running a render only pays for the parts whose words changed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="costs" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>What costs money, per 40-second Reel</h2>
+    <div class="cost"><span>Talking-avatar video</span><div class="bar"><i class="y" style="width:100%"></i></div><b>about $2.20</b></div>
+    <div class="cost"><span>Voice-over</span><div class="bar"><i style="width:1.2%"></i></div><b>about ₹2</b></div>
+    <div class="cost"><span>Script writing</span><div class="bar"><i style="width:.5%"></i></div><b>a few paise</b></div>
+    <div class="cost"><span>Preview render</span><div class="bar"><i style="width:0"></i></div><b>free</b></div>
+    <div class="cost"><span>Posting and DMs</span><div class="bar"><i style="width:0"></i></div><b>free</b></div>
+    <p class="note">Video is fal.ai's Kling Standard at $0.056 per second; if it fails, OmniHuman at $0.105 per second takes over, so the worst case is about $4.20. Bars are to scale.</p>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="wrap">
+    <h2>What's next</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Meta App Review</b><span>Until Meta approves the app, only people with a role on it reach the bot. After that, anyone who comments does.</span></div></li>
+      <li><span class="n">2</span><div><b>Move off the laptop</b><span>Host it on a server (a VPS, or Vercel with Postgres) under Frido's business account, so it runs without ngrok.</span></div></li>
+      <li><span class="n">3</span><div><b>Reply box in the inbox</b><span>Let the team answer hand-offs from the console instead of the Instagram app.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">Joota Masterji · system overview. Details for engineers are in <code>docs/ARCHITECTURE.md</code> in the repository.</div>
+</footer>
+
+</body>
+</html>
